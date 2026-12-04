@@ -19,6 +19,6 @@ void reset_handler(void)
 /* stack pointer + reset vector */
 __attribute__((section(".vectors")))
 void *vectors[] = {
-    (void *)0x20005000,
-    reset_handler
+    (void *)0x20005000,     /* initial SP: end of RAM (0x20000000 + 20 KB) */
+    reset_handler           /* reset vector: first code to run */
 };
