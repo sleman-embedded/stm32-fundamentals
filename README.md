@@ -1,3 +1,3 @@
 # STM32 Fundamentals
 
-Lesson: `v1.2.4` (course 1, module 2, lesson 4)
+Lesson: `v1.2.5` (course 1, module 2, lesson 5)
