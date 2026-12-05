@@ -1,9 +1,17 @@
+CC      = arm-none-eabi-gcc
+SIZE    = arm-none-eabi-size
+CFLAGS  = -mcpu=cortex-m4 -mthumb -Wall
+LDFLAGS = -nostdlib -T linker.ld -Wl,-Map=blink.map
+OPENOCD = openocd -f interface/stlink.cfg -f target/stm32f4x.cfg
+
+.PHONY: flash clean
+
 blink.elf: main.c linker.ld
-	arm-none-eabi-gcc -mcpu=cortex-m4 -mthumb -nostdlib -T linker.ld -Wl,-Map=blink.map main.c -o blink.elf
-	arm-none-eabi-size blink.elf
+	$(CC) $(CFLAGS) $(LDFLAGS) main.c -o blink.elf
+	$(SIZE) blink.elf
 
 flash: blink.elf
-	openocd -f interface/stlink.cfg -f target/stm32f4x.cfg -c "program blink.elf verify reset exit"
+	$(OPENOCD) -c "program blink.elf verify reset exit"
 
 clean:
-	rm -f blink.elf blink.map
+	rm -f blink.elf blink.bin blink.map
