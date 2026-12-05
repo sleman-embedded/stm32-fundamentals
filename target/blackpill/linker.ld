@@ -19,11 +19,21 @@ SECTIONS
 
     .data :
     {
+        . = ALIGN(4);
+        _sdata = .;             /* start of .data in RAM */
         *(.data*)
+        . = ALIGN(4);
+        _edata = .;             /* end of .data in RAM */
     } > RAM AT> FLASH
+
+    _la_data = LOADADDR(.data); /* where .data is in the flash */
 
     .bss :
     {
+        . = ALIGN(4);
+        _sbss = .;              /* start of .bss */
         *(.bss*)
+        . = ALIGN(4);
+        _ebss = .;              /* end of .bss */
     } > RAM
 }

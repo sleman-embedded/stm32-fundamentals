@@ -7,8 +7,8 @@ OPENOCD_JLINK = openocd -f interface/jlink.cfg -c "transport select swd" -f targ
 
 .PHONY: flash flash-jlink clean
 
-blink.elf: main.c linker.ld
-	$(CC) $(CFLAGS) $(LDFLAGS) main.c -o blink.elf
+blink.elf: main.c startup.c linker.ld
+	$(CC) $(CFLAGS) $(LDFLAGS) main.c startup.c -o blink.elf
 	$(SIZE) blink.elf
 
 flash: blink.elf

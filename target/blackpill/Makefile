@@ -6,8 +6,8 @@ OPENOCD = openocd -f interface/stlink.cfg -f target/stm32f4x.cfg
 
 .PHONY: flash clean
 
-blink.elf: main.c linker.ld
-	$(CC) $(CFLAGS) $(LDFLAGS) main.c -o blink.elf
+blink.elf: main.c startup.c linker.ld
+	$(CC) $(CFLAGS) $(LDFLAGS) main.c startup.c -o blink.elf
 	$(SIZE) blink.elf
 
 flash: blink.elf

@@ -5,12 +5,11 @@
 #define GPIOA_ODR   (*(volatile uint32_t *)0x40020014)
 
 const uint8_t pattern[] = {6, 1, 1, 1};     // blink pattern in steps
+uint32_t unit = 200000;                     // length of one step
+uint32_t step;                              // where we are in the pattern
 
-void reset_handler(void)
+int main(void)
 {
-    uint32_t step = 0;          // where we are in the pattern
-    uint32_t unit = 200000;     // length of one step
-
     RCC_AHB1ENR |= (1 << 0);                                    // GPIOAEN
     GPIOA_MODER = (GPIOA_MODER & ~(0x3 << 10)) | (0x1 << 10);   // PA5 output
 
@@ -22,10 +21,3 @@ void reset_handler(void)
         step = (step + 1) % sizeof(pattern);
     }
 }
-
-/* stack pointer + reset vector */
-__attribute__((section(".vectors")))
-void *vectors[] = {
-    (void *)0x20018000,     /* initial SP: end of RAM (0x20000000 + 96 KB) */
-    reset_handler           /* reset vector: first code to run */
-};
