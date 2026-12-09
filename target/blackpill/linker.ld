@@ -5,6 +5,7 @@ MEMORY
 }
 
 _estack = ORIGIN(RAM) + LENGTH(RAM);        /* Initial SP (end of RAM) */
+_min_stack = 0x400;                         /* stack we need: 1 KB */
 
 SECTIONS
 {
@@ -37,5 +38,12 @@ SECTIONS
         *(.bss*)
         . = ALIGN(4);
         _ebss = .;              /* end of .bss */
+    } > RAM
+
+    .stack :
+    {
+        . = ALIGN(8);
+        . = . + _min_stack;     /* reserve the stack */
+        . = ALIGN(8);
     } > RAM
 }

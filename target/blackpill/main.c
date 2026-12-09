@@ -6,7 +6,7 @@
 
 const uint8_t pattern[] = {6, 1, 1, 1};     // blink pattern in steps
 uint32_t unit = 200000;                     // length of one step
-uint32_t step;                          // where we are in the pattern
+uint32_t step;                              // where we are in the pattern
 
 static void led_init(void)
 {
