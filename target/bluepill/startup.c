@@ -6,6 +6,7 @@ extern uint32_t _sdata;     /* .data in RAM, start */
 extern uint32_t _edata;     /* .data in RAM, end */
 extern uint32_t _sbss;      /* .bss, start */
 extern uint32_t _ebss;      /* .bss, end */
+extern uint32_t _estack;    /* end of RAM */
 
 int main(void);
 
@@ -36,6 +37,6 @@ void reset_handler(void)
 /* stack pointer + reset vector */
 __attribute__((section(".vectors")))
 void *vectors[] = {
-    (void *)0x20005000,     /* initial SP: end of RAM (0x20000000 + 20 KB) */
+    &_estack,               /* initial SP: end of RAM */
     reset_handler           /* reset vector: first code to run */
 };
