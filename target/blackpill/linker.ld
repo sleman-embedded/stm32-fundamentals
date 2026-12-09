@@ -4,6 +4,8 @@ MEMORY
     RAM   (rwx) : ORIGIN = 0x20000000, LENGTH = 128K
 }
 
+_estack = ORIGIN(RAM) + LENGTH(RAM);        /* Initial SP (end of RAM) */
+
 SECTIONS
 {
     .text 0x08000000 :
