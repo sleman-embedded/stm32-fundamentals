@@ -1,3 +1,4 @@
+/* STM32F411CE datasheet (DS10314): memory map, 512 KB flash, 128 KB SRAM */
 MEMORY
 {
     FLASH (rx)  : ORIGIN = 0x08000000, LENGTH = 512K
