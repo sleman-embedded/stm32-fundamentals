@@ -1,8 +1,9 @@
 #include <stdint.h>
 
-#define RCC_AHB1ENR (*(volatile uint32_t *)0x40023830)
-#define GPIOC_MODER (*(volatile uint32_t *)0x40020800)
-#define GPIOC_ODR   (*(volatile uint32_t *)0x40020814)
+// addresses from the reference manual (RM0383): base + offset
+#define RCC_AHB1ENR (*(volatile uint32_t *)0x40023830)  /* RCC   0x4002 3800 + 0x30 */
+#define GPIOC_MODER (*(volatile uint32_t *)0x40020800)  /* GPIOC 0x4002 0800 + 0x00 */
+#define GPIOC_ODR   (*(volatile uint32_t *)0x40020814)  /* GPIOC 0x4002 0800 + 0x14 */
 
 const uint8_t pattern[] = {6, 1, 1, 1};     // blink pattern in steps
 uint32_t unit = 200000;                     // length of one step
