@@ -27,6 +27,16 @@ static void delay(uint32_t count)
     }
 }
 
+void hard_fault_handler(void)
+{
+    // fast blink (something went wrong)
+    while(1)
+    {
+        led_toggle();
+        delay(50000);
+    }
+}
+
 int main(void)
 {
     led_init();
