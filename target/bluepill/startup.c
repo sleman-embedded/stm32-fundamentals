@@ -9,6 +9,7 @@ extern uint32_t _ebss;      /* .bss, end */
 extern uint32_t _estack;    /* end of RAM */
 
 int main(void);
+void hard_fault_handler(void);
 
 void reset_handler(void)
 {
@@ -34,9 +35,11 @@ void reset_handler(void)
     while(1);                       /* if main ever returns */
 }
 
-/* stack pointer + reset vector */
+/* the first entries of the vector table */
 __attribute__((section(".vectors")))
 void *vectors[] = {
     &_estack,               /* initial SP: end of RAM */
-    reset_handler           /* reset vector: first code to run */
+    reset_handler,          /* reset vector: first code to run */
+    0,                      /* NMI: not used yet */
+    hard_fault_handler      /* HardFault: a fault we can't handle */
 };
