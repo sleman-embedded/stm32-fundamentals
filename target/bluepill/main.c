@@ -8,15 +8,17 @@ const uint8_t pattern[] = {6, 1, 1, 1};     /* blink pattern in steps */
 uint32_t unit = 100000;                     /* length of one step */
 uint32_t step;                              /* where we are in the pattern */
 
+/* LED on PC13, active low (Bluepill schematic) */
 static void led_init(void)
 {
-    RCC_APB2ENR |= (1 << 4);                                /* IOPCEN */
-    GPIOC_CRH = (GPIOC_CRH & ~(0xF << 20)) | (0x2 << 20);   /* PC13 output 2MHz push-pull */
+    RCC_APB2ENR |= (1U << 4);       /* IOPCEN = 1: clock on */
+    GPIOC_CRH &= ~(0xFU << 20);     /* CNF13, MODE13: clear the field */
+    GPIOC_CRH |= (0x2U << 20);      /* CNF13 = 00, MODE13 = 10: output 2 MHz */
 }
 
 static void led_toggle(void)
 {
-    GPIOC_ODR ^= (1 << 13);
+    GPIOC_ODR ^= (1U << 13);        /* ODR13: PC13 high or low */
 }
 
 static void delay(uint32_t count)

@@ -8,15 +8,17 @@ const uint8_t pattern[] = {6, 1, 1, 1};     // blink pattern in steps
 uint32_t unit = 200000;                     // length of one step
 uint32_t step;                              // where we are in the pattern
 
+/* LED LD2 on PA5, active high (Nucleo schematic) */
 static void led_init(void)
 {
-    RCC_AHB1ENR |= (1 << 0);                                    // GPIOAEN
-    GPIOA_MODER = (GPIOA_MODER & ~(0x3 << 10)) | (0x1 << 10);   // PA5 output
+    RCC_AHB1ENR |= (1U << 0);       // GPIOAEN = 1: clock on
+    GPIOA_MODER &= ~(0x3U << 10);   // MODER5: clear the field
+    GPIOA_MODER |= (0x1U << 10);    // MODER5 = 01: output
 }
 
 static void led_toggle(void)
 {
-    GPIOA_ODR ^= (1 << 5);
+    GPIOA_ODR ^= (1U << 5);         // ODR5: PA5 high or low
 }
 
 static void delay(uint32_t count)
