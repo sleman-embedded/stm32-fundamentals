@@ -3,6 +3,7 @@
 #define RCC_APB2ENR (*(volatile uint32_t *)0x40021018)
 #define GPIOC_CRH   (*(volatile uint32_t *)0x40011004)
 #define GPIOC_ODR   (*(volatile uint32_t *)0x4001100C)
+#define GPIOC_BSRR  (*(volatile uint32_t *)0x40011010)
 
 const uint8_t pattern[] = {6, 1, 1, 1};     /* blink pattern in steps */
 uint32_t unit = 100000;                     /* length of one step */
@@ -19,6 +20,16 @@ static void led_init(void)
 static void led_toggle(void)
 {
     GPIOC_ODR ^= (1U << 13);        /* ODR13: PC13 high or low */
+}
+
+static void led_on(void)
+{
+    GPIOC_BSRR = (1U << (13 + 16)); /* BR13: PC13 low, LED on */
+}
+
+static void led_off(void)
+{
+    GPIOC_BSRR = (1U << 13);        /* BS13: PC13 high, LED off */
 }
 
 static void delay(uint32_t count)
@@ -43,7 +54,14 @@ int main(void)
 
     while(1)
     {
-        led_toggle();
+        if(step % 2 == 0)
+        {
+            led_off();
+        }
+        else
+        {
+            led_on();
+        }
         delay(pattern[step] * unit);
         step = (step + 1) % sizeof(pattern);
     }
