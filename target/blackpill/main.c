@@ -1,7 +1,26 @@
 #include <stdint.h>
 
-// addresses from the reference manual (RM0383): base + offset
-#define RCC_AHB1ENR (*(volatile uint32_t *)0x40023830)  /* RCC   0x4002 3800 + 0x30 */
+// RCC register map (RM0383 6.3.22), up to the enable registers
+typedef struct
+{
+    volatile uint32_t CR;           // 0x00
+    volatile uint32_t PLLCFGR;      // 0x04
+    volatile uint32_t CFGR;         // 0x08
+    volatile uint32_t CIR;          // 0x0C
+    volatile uint32_t AHB1RSTR;     // 0x10
+    volatile uint32_t AHB2RSTR;     // 0x14
+    uint32_t RESERVED0[2];          // 0x18, 0x1C
+    volatile uint32_t APB1RSTR;     // 0x20
+    volatile uint32_t APB2RSTR;     // 0x24
+    uint32_t RESERVED1[2];          // 0x28, 0x2C
+    volatile uint32_t AHB1ENR;      // 0x30
+    volatile uint32_t AHB2ENR;      // 0x34
+    uint32_t RESERVED2[2];          // 0x38, 0x3C
+    volatile uint32_t APB1ENR;      // 0x40
+    volatile uint32_t APB2ENR;      // 0x44
+} rcc_regs_t;
+
+#define RCC ((rcc_regs_t *)0x40023800)     // base of the RCC (RM0383 Table 1)
 
 // GPIO register map (RM0383 8.4.11)
 typedef struct
@@ -27,7 +46,7 @@ uint32_t step;                              // where we are in the pattern
 /* LED on PC13, active low (Blackpill schematic) */
 static void led_init(void)
 {
-    RCC_AHB1ENR |= (1U << 2);       // GPIOCEN = 1: clock on
+    RCC->AHB1ENR |= (1U << 2);       // GPIOCEN = 1: clock on
     GPIOC->MODER &= ~(0x3U << 26);   // MODER13: clear the field
     GPIOC->MODER |= (0x1U << 26);    // MODER13 = 01: output
 }
@@ -50,7 +69,7 @@ static void led_off(void)
 // KEY on PA0, to GND when pressed (Blackpill schematic)
 static void button_init(void)
 {
-    RCC_AHB1ENR |= (1U << 0);          // GPIOAEN = 1: clock on
+    RCC->AHB1ENR |= (1U << 0);          // GPIOAEN = 1: clock on
     GPIOA->MODER &= ~(0x3U << 0);       // MODER0 = 00: input
     GPIOA->PUPDR &= ~(0x3U << 0);       // PUPDR0: clear the field
     GPIOA->PUPDR |= (0x1U << 0);        // PUPDR0 = 01: pull-up
