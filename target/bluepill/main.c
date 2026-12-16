@@ -1,7 +1,19 @@
 #include <stdint.h>
 
-/* address from the reference manual (RM0008): base + offset */
-#define RCC_APB2ENR (*(volatile uint32_t *)0x40021018)  /* RCC   0x4002 1000 + 0x18 */
+/* RCC register map of the F103 (RM0008 7.3.11), up to the enable registers: no holes */
+typedef struct
+{
+    volatile uint32_t CR;           /* 0x00 */
+    volatile uint32_t CFGR;         /* 0x04 */
+    volatile uint32_t CIR;          /* 0x08 */
+    volatile uint32_t APB2RSTR;     /* 0x0C */
+    volatile uint32_t APB1RSTR;     /* 0x10 */
+    volatile uint32_t AHBENR;       /* 0x14 */
+    volatile uint32_t APB2ENR;      /* 0x18 */
+    volatile uint32_t APB1ENR;      /* 0x1C */
+} rcc_regs_t;
+
+#define RCC ((rcc_regs_t *)0x40021000)     /* base of the RCC (RM0008 Table 3) */
 
 /* GPIO register map of the F103 (RM0008 9.5): not the same as the F4 */
 typedef struct
@@ -24,7 +36,7 @@ uint32_t step;                              /* where we are in the pattern */
 /* LED on PC13, active low (Bluepill schematic) */
 static void led_init(void)
 {
-    RCC_APB2ENR |= (1U << 4);       /* IOPCEN = 1: clock on */
+    RCC->APB2ENR |= (1U << 4);       /* IOPCEN = 1: clock on */
     GPIOC->CRH &= ~(0xFU << 20);     /* CNF13, MODE13: clear the field */
     GPIOC->CRH |= (0x2U << 20);      /* CNF13 = 00, MODE13 = 10: output 2 MHz */
 }
