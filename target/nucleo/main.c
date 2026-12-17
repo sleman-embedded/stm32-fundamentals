@@ -39,6 +39,23 @@ typedef struct
 #define GPIOA ((gpio_regs_t *)0x40020000)  // base of port A (RM0368 Table 1)
 #define GPIOC ((gpio_regs_t *)0x40020800)  // base of port C
 
+// values of the MODER field (RM0368 8.4.1)
+typedef enum
+{
+    GPIO_MODE_INPUT = 0,            // 00
+    GPIO_MODE_OUTPUT = 1,           // 01
+    GPIO_MODE_ALTFN = 2,            // 10
+    GPIO_MODE_ANALOG = 3            // 11
+} gpio_mode_e;
+
+// values of the PUPDR field (RM0368 8.4.4)
+typedef enum
+{
+    GPIO_PULL_NONE = 0,             // 00
+    GPIO_PULL_UP = 1,               // 01
+    GPIO_PULL_DOWN = 2              // 10
+} gpio_pull_e;
+
 const uint8_t pattern[] = {6, 1, 1, 1};     // blink pattern in steps
 uint32_t unit = 200000;                     // length of one step
 uint32_t step;                              // where we are in the pattern
@@ -46,9 +63,9 @@ uint32_t step;                              // where we are in the pattern
 /* LED LD2 on PA5, active high (Nucleo schematic) */
 static void led_init(void)
 {
-    RCC->AHB1ENR |= (1U << 0);       // GPIOAEN = 1: clock on
-    GPIOA->MODER &= ~(0x3U << 10);   // MODER5: clear the field
-    GPIOA->MODER |= (0x1U << 10);    // MODER5 = 01: output
+    RCC->AHB1ENR |= (1U << 0);                          // GPIOAEN = 1: clock on
+    GPIOA->MODER &= ~(0x3U << 10);                      // MODER5: clear the field
+    GPIOA->MODER |= ((uint32_t)GPIO_MODE_OUTPUT << 10); // MODER5 = 01: output
 }
 
 static void led_toggle(void)

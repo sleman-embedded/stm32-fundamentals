@@ -29,6 +29,15 @@ typedef struct
 
 #define GPIOC ((gpio_regs_t *)0x40011000)  /* base of port C (RM0008 Table 3) */
 
+/* values of the MODE field of CRL/CRH (RM0008 9.2.2): input, or output and its speed */
+typedef enum
+{
+    GPIO_MODE_INPUT = 0,            /* 00 */
+    GPIO_MODE_OUTPUT_10MHZ = 1,     /* 01 */
+    GPIO_MODE_OUTPUT_2MHZ = 2,      /* 10 */
+    GPIO_MODE_OUTPUT_50MHZ = 3      /* 11 */
+} gpio_mode_e;
+
 const uint8_t pattern[] = {6, 1, 1, 1};     /* blink pattern in steps */
 uint32_t unit = 100000;                     /* length of one step */
 uint32_t step;                              /* where we are in the pattern */
@@ -36,9 +45,9 @@ uint32_t step;                              /* where we are in the pattern */
 /* LED on PC13, active low (Bluepill schematic) */
 static void led_init(void)
 {
-    RCC->APB2ENR |= (1U << 4);       /* IOPCEN = 1: clock on */
-    GPIOC->CRH &= ~(0xFU << 20);     /* CNF13, MODE13: clear the field */
-    GPIOC->CRH |= (0x2U << 20);      /* CNF13 = 00, MODE13 = 10: output 2 MHz */
+    RCC->APB2ENR |= (1U << 4);                              /* IOPCEN = 1: clock on */
+    GPIOC->CRH &= ~(0xFU << 20);                            /* CNF13, MODE13: clear the field */
+    GPIOC->CRH |= ((uint32_t)GPIO_MODE_OUTPUT_2MHZ << 20);  /* CNF13 = 00, MODE13 = 10: output 2 MHz */
 }
 
 static void led_toggle(void)
