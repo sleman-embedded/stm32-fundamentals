@@ -1,21 +1,44 @@
 CC      = arm-none-eabi-gcc
 SIZE    = arm-none-eabi-size
-CFLAGS  = -mcpu=cortex-m3 -mthumb -Wall
-LDFLAGS = -nostdlib -T linker.ld -Wl,-Map=blink.map
 OPENOCD = openocd -f interface/stlink.cfg -f target/stm32f1x.cfg
 OPENOCD_JLINK = openocd -f interface/jlink.cfg -c "transport select swd" -f target/stm32f1x.cfg
 
+PROFILE ?= debug
+BUILD    = build/$(PROFILE)
+
+ifeq ($(PROFILE),release)
+    OPT = -O1 -g
+else
+    OPT = -O0 -g3
+endif
+
+LDSCRIPT = drivers/Device/linker/STM32F103.ld
+
+CFLAGS   = -mcpu=cortex-m3 -mthumb -Wall $(OPT)
+INCLUDES = -Iapp/Inc
+LDFLAGS  = -nostdlib -T $(LDSCRIPT) -Wl,-Map=$(BUILD)/blink.map
+
+OBJS = $(BUILD)/main.o $(BUILD)/startup.o
+
 .PHONY: flash flash-jlink clean
 
-blink.elf: main.c startup.c linker.ld
-	$(CC) $(CFLAGS) $(LDFLAGS) main.c startup.c -o blink.elf
-	$(SIZE) blink.elf
+$(BUILD)/blink.elf: $(OBJS) $(LDSCRIPT)
+	$(CC) $(CFLAGS) $(LDFLAGS) $(OBJS) -o $@
+	$(SIZE) $@
 
-flash: blink.elf
-	$(OPENOCD) -c "program blink.elf verify reset exit"
+$(BUILD)/%.o: app/Src/%.c
+	mkdir -p $(BUILD)
+	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
 
-flash-jlink: blink.elf
-	$(OPENOCD_JLINK) -c "program blink.elf verify reset exit"
+$(BUILD)/%.o: drivers/Device/startup/%.c
+	mkdir -p $(BUILD)
+	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
+
+flash: $(BUILD)/blink.elf
+	$(OPENOCD) -c "program $< verify reset exit"
+
+flash-jlink: $(BUILD)/blink.elf
+	$(OPENOCD_JLINK) -c "program $< verify reset exit"
 
 clean:
-	rm -f blink.elf blink.bin blink.map
+	rm -rf build
