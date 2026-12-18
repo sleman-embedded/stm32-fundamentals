@@ -13,8 +13,8 @@ endif
 
 LDSCRIPT = drivers/Device/linker/STM32F401.ld
 
-CFLAGS   = -mcpu=cortex-m4 -mthumb -Wall $(OPT)
-INCLUDES = -Iapp/Inc
+CFLAGS   = -mcpu=cortex-m4 -mthumb -Wall $(OPT) -DSTM32F401xE
+INCLUDES = -Iapp/Inc -I drivers/Device/cmsis/Inc
 LDFLAGS  = -nostdlib -T $(LDSCRIPT) -Wl,-Map=$(BUILD)/blink.map
 
 OBJS = $(BUILD)/main.o $(BUILD)/startup.o
