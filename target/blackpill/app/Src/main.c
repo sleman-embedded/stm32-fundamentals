@@ -50,7 +50,7 @@ static void delay(uint32_t count)
     }
 }
 
-void hard_fault_handler(void)
+void HardFault_Handler(void)
 {
     // fast blink (something went wrong)
     while(1)
