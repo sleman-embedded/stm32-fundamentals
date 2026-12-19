@@ -9,36 +9,36 @@ uint32_t step;                              // where we are in the pattern
 /* LED LD2 on PA5, active high (Nucleo schematic) */
 static void led_init(void)
 {
-    RCC->AHB1ENR |= (1U << 0);                          // GPIOAEN = 1: clock on
-    GPIOA->MODER &= ~(0x3U << 10);                      // MODER5: clear the field
-    GPIOA->MODER |= ((uint32_t)GPIO_MODE_OUTPUT << 10); // MODER5 = 01: output
+    RCC->AHB1ENR |= RCC_AHB1ENR_GPIOAEN;        // clock on
+    GPIOA->MODER &= ~GPIO_MODER_MODER5_Msk;     // MODER5: clear the field
+    GPIOA->MODER |= ((uint32_t)GPIO_MODE_OUTPUT << GPIO_MODER_MODER5_Pos);  // MODER5 = 01: output
 }
 
 static void led_toggle(void)
 {
-    GPIOA->ODR ^= (1U << 5);         // ODR5: PA5 high or low
+    GPIOA->ODR ^= GPIO_ODR_OD5;                 // PA5 high or low
 }
 
 static void led_on(void)
 {
-    GPIOA->BSRR = (1U << 5);         // BS5: PA5 high, LED on
+    GPIOA->BSRR = GPIO_BSRR_BS5;                // PA5 high, LED on
 }
 
 static void led_off(void)
 {
-    GPIOA->BSRR = (1U << (5 + 16));  // BR5: PA5 low, LED off
+    GPIOA->BSRR = GPIO_BSRR_BR5;                // PA5 low, LED off
 }
 
 // B1 on PC13, to GND when pressed, external pull-up (Nucleo schematic)
 static void button_init(void)
 {
-    RCC->AHB1ENR |= (1U << 2);       // GPIOCEN = 1: clock on
-    GPIOC->MODER &= ~(0x3U << 26);   // MODER13 = 00: input
+    RCC->AHB1ENR |= RCC_AHB1ENR_GPIOCEN;        // clock on
+    GPIOC->MODER &= ~GPIO_MODER_MODER13_Msk;    // MODER13 = 00: input
 }
 
 static int button_pressed(void)
 {
-    return (GPIOC->IDR & (1U << 13)) == 0;   // IDR13 = 0: pressed
+    return (GPIOC->IDR & GPIO_IDR_ID13) == 0;   // IDR13 = 0: pressed
 }
 
 static void delay(uint32_t count)
