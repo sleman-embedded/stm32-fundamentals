@@ -9,38 +9,38 @@ uint32_t step;                              // where we are in the pattern
 /* LED on PC13, active low (Blackpill schematic) */
 static void led_init(void)
 {
-    RCC->AHB1ENR |= (1U << 2);                          // GPIOCEN = 1: clock on
-    GPIOC->MODER &= ~(0x3U << 26);                      // MODER13: clear the field
-    GPIOC->MODER |= ((uint32_t)GPIO_MODE_OUTPUT << 26); // MODER13 = 01: output
+    RCC->AHB1ENR |= RCC_AHB1ENR_GPIOCEN;        // clock on
+    GPIOC->MODER &= ~GPIO_MODER_MODER13_Msk;    // MODER13: clear the field
+    GPIOC->MODER |= ((uint32_t)GPIO_MODE_OUTPUT << GPIO_MODER_MODER13_Pos); // MODER13 = 01: output
 }
 
 static void led_toggle(void)
 {
-    GPIOC->ODR ^= (1U << 13);        // ODR13: PC13 high or low
+    GPIOC->ODR ^= GPIO_ODR_OD13;        // PC13 high or low
 }
 
 static void led_on(void)
 {
-    GPIOC->BSRR = (1U << (13 + 16)); // BR13: PC13 low, LED on
+    GPIOC->BSRR = GPIO_BSRR_BR13;               // PC13 low, LED on
 }
 
 static void led_off(void)
 {
-    GPIOC->BSRR = (1U << 13);        // BS13: PC13 high, LED off
+    GPIOC->BSRR = GPIO_BSRR_BS13;               // PC13 high, LED off
 }
 
 // KEY on PA0, to GND when pressed (Blackpill schematic)
 static void button_init(void)
 {
-    RCC->AHB1ENR |= (1U << 0);                      // GPIOAEN = 1: clock on
-    GPIOA->MODER &= ~(0x3U << 0);                   // MODER0 = 00: input
-    GPIOA->PUPDR &= ~(0x3U << 0);                   // PUPDR0: clear the field
-    GPIOA->PUPDR |= ((uint32_t)GPIO_PULL_UP << 0);  // PUPDR0 = 01: pull-up
+    RCC->AHB1ENR |= RCC_AHB1ENR_GPIOAEN;        // clock on
+    GPIOA->MODER &= ~GPIO_MODER_MODER0_Msk;     // MODER0 = 00: input
+    GPIOA->PUPDR &= ~GPIO_PUPDR_PUPD0_Msk;      // PUPDR0: clear the field
+    GPIOA->PUPDR |= ((uint32_t)GPIO_PULL_UP << GPIO_PUPDR_PUPD0_Pos);     // pull-up
 }
 
 static int button_pressed(void)
 {
-    return (GPIOA->IDR & (1U << 0)) == 0;    // IDR = 0: pressed
+    return (GPIOA->IDR & GPIO_IDR_ID0) == 0;    // IDR0 = 0: pressed
 }
 
 static void delay(uint32_t count)
