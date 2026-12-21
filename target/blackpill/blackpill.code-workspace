@@ -12,7 +12,8 @@
         ],
         "C_Cpp.default.includePath": [
             "${workspaceFolder}/app/Inc",
-            "${workspaceFolder}/drivers/Device/cmsis/Inc"
+            "${workspaceFolder}/drivers/Device/cmsis/Inc",
+            "${workspaceFolder}/drivers/Inc"
         ]
     }
 }

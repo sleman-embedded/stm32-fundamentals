@@ -14,10 +14,10 @@ endif
 LDSCRIPT = drivers/Device/linker/STM32F411.ld
 
 CFLAGS   = -mcpu=cortex-m4 -mthumb -Wall $(OPT) -DSTM32F411xE
-INCLUDES = -Iapp/Inc -I drivers/Device/cmsis/Inc
+INCLUDES = -Iapp/Inc -I drivers/Device/cmsis/Inc -I drivers/Inc
 LDFLAGS  = -nostdlib -T $(LDSCRIPT) -Wl,-Map=blink.map
 
-OBJS = $(BUILD)/main.o	$(BUILD)/startup.o
+OBJS = $(BUILD)/main.o	$(BUILD)/startup.o $(BUILD)/driver_gpio.o
 
 .PHONY: flash clean
 
@@ -30,6 +30,10 @@ $(BUILD)/%.o: app/Src/%.c
 	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
 
 $(BUILD)/%.o: drivers/Device/startup/%.c
+	mkdir -p $(BUILD)
+	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
+
+$(BUILD)/%.o: drivers/Src/%.c
 	mkdir -p $(BUILD)
 	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
 
