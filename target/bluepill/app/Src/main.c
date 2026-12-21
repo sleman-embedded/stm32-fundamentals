@@ -6,6 +6,11 @@ const uint8_t pattern[] = {6, 1, 1, 1};     /* blink pattern in steps */
 uint32_t unit = 100000;                     /* length of one step */
 uint32_t step;                              /* where we are in the pattern */
 
+/* pin, mode, output config */
+static const gpio_config_t led_config = {
+    {GPIOC, GPIO_PIN_13}, GPIO_MODE_OUTPUT_2MHZ, GPIO_CNF_OUT_PP
+};
+
 static void delay(uint32_t count)
 {
     for(volatile uint32_t i = 0; i < count; i++)
@@ -24,7 +29,7 @@ void HardFault_Handler(void)
 
 int main(void)
 {
-    led_init();
+    gpio_init(&led_config);
 
     while(1)
     {

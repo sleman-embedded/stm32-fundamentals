@@ -50,9 +50,18 @@ typedef enum
     GPIO_CNF_OUT_AF_OD = 3          /* 11: alternate function open-drain */
 } gpio_cnf_out_e;
 
+/* how to configure one pin */
+typedef struct
+{
+    gpio_pin_t      pin;
+    gpio_mode_e     mode;
+    gpio_cnf_out_e  cnf;
+} gpio_config_t;
+
 
 /* what the driver offers to the application */
-void led_init(void);
+void gpio_init(const gpio_config_t *config);
+
 void led_on(void);
 void led_off(void);
 void led_toggle(void);
