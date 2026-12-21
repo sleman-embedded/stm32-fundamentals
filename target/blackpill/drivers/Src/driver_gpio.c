@@ -3,12 +3,48 @@
 static const gpio_pin_t led = {GPIOC, GPIO_PIN_13}; // active low (blackpill schematic)
 static const gpio_pin_t key = {GPIOA, GPIO_PIN_0};  // to GND when pressed
 
-/* LED on PC13, active low (Blackpill schematic) */
-void led_init(void)
+// private: only this file can call it
+static void gpio_clock_enable(GPIO_TypeDef *port)
 {
-    RCC->AHB1ENR |= RCC_AHB1ENR_GPIOCEN;            // clock on
-    led.port->MODER &= ~(0x3U << (led.number * 2));    // 2 bits per pin: clear
-    led.port->MODER |= ((uint32_t)GPIO_MODE_OUTPUT << (led.number * 2));
+    if(port == GPIOA)
+    {
+        RCC->AHB1ENR |= RCC_AHB1ENR_GPIOAEN;
+    }else if(port == GPIOB)
+    {
+        RCC->AHB1ENR |= RCC_AHB1ENR_GPIOBEN;
+    }else if(port == GPIOC)
+    {
+        RCC->AHB1ENR |= RCC_AHB1ENR_GPIOCEN;
+    }else if(port == GPIOD)
+    {
+        RCC->AHB1ENR |= RCC_AHB1ENR_GPIODEN;
+    }else if(port == GPIOE)
+    {
+        RCC->AHB1ENR |= RCC_AHB1ENR_GPIOEEN;
+    }else if(port == GPIOH)
+    {
+        RCC->AHB1ENR |= RCC_AHB1ENR_GPIOHEN;
+    }
+}
+
+void gpio_init(const gpio_config_t *config)
+{
+    GPIO_TypeDef *port = config->pin.port;
+    uint32_t n = config->pin.number;
+
+    gpio_clock_enable(port);
+
+    port->OTYPER &= ~(0x1U << n);           // 1 bit per pin
+    port->OTYPER |= ((uint32_t)config->otype << n);
+
+    port->OSPEEDR &= ~(0x3U << (n * 2));    // 2 bit per pin
+    port->OSPEEDR |= ((uint32_t)config->speed << (n * 2));
+
+    port->PUPDR &= ~(0x3U << (n * 2));           
+    port->PUPDR |= ((uint32_t)config->pull << (n * 2));
+
+    port->MODER &= ~(0x3U << (n * 2));           // mode last
+    port->MODER |= ((uint32_t)config->mode << (n * 2));
 }
 
 void led_toggle(void)
@@ -26,17 +62,7 @@ void led_off(void)
     led.port->BSRR = (1U << led.number);               // set bit: high, LED off
 }
 
-// KEY on PA0, to GND when pressed (Blackpill schematic)
-void button_init(void)
-{
-    RCC->AHB1ENR |= RCC_AHB1ENR_GPIOAEN;            // clock on
-    key.port->MODER &= ~(0x3U << (key.number * 2));    // 00: input
-    key.port->PUPDR &= ~(0x3U << (key.number * 2));    
-    key.port->PUPDR |= ((uint32_t)GPIO_PULL_UP << (key.number * 2));
-}
-
 int button_pressed(void)
 {
     return (key.port->IDR & (1U << key.number)) == 0;    // 0: pressed
 }
-

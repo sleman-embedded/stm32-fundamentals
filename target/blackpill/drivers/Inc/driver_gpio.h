@@ -65,14 +65,23 @@ typedef enum
     GPIO_SPEED_HIGH = 3             // 11
 } gpio_speed_e;
 
+// how to configure one pin
+typedef struct
+{
+    gpio_pin_t      pin;
+    gpio_mode_e     mode;
+    gpio_otype_e    otype;
+    gpio_speed_e    speed;
+    gpio_pull_e     pull;
+} gpio_config_t;
+
 
 // what the driver offers to the application
-void led_init(void);
+void gpio_init(const gpio_config_t *config);
+
 void led_on(void);
 void led_off(void);
 void led_toggle(void);
-
-void button_init(void);
 int button_pressed(void);
 
 #endif
