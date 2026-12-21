@@ -1,37 +1,39 @@
 #include "driver_gpio.h"
-#include "regs.h"
+
+static const gpio_pin_t led = {GPIOA, GPIO_PIN_5};  // active high (nucleo schematic)
+static const gpio_pin_t key = {GPIOC, GPIO_PIN_13}; // to GND when pressed, external pull-up
 
 /* LED LD2 on PA5, active high (Nucleo schematic) */
 void led_init(void)
 {
     RCC->AHB1ENR |= RCC_AHB1ENR_GPIOAEN;        // clock on
-    GPIOA->MODER &= ~GPIO_MODER_MODER5_Msk;     // MODER5: clear the field
-    GPIOA->MODER |= ((uint32_t)GPIO_MODE_OUTPUT << GPIO_MODER_MODER5_Pos);  // MODER5 = 01: output
+    led.port->MODER &= ~(0x3U << (led.number * 2));    // 2 bits per pin: clear
+    led.port->MODER |= ((uint32_t)GPIO_MODE_OUTPUT << (led.number * 2));
 }
 
 void led_toggle(void)
 {
-    GPIOA->ODR ^= GPIO_ODR_OD5;                 // PA5 high or low
+    led.port->ODR ^= (1U << led.number);               // high or low
 }
 
 void led_on(void)
 {
-    GPIOA->BSRR = GPIO_BSRR_BS5;                // PA5 high, LED on
+    led.port->BSRR = (1U << led.number);               // set bit: high, LED on
 }
 
 void led_off(void)
 {
-    GPIOA->BSRR = GPIO_BSRR_BR5;                // PA5 low, LED off
+    led.port->BSRR = (1U << (led.number + 16));        // reset bit: low, LED off
 }
 
 // B1 on PC13, to GND when pressed, external pull-up (Nucleo schematic)
 void button_init(void)
 {
     RCC->AHB1ENR |= RCC_AHB1ENR_GPIOCEN;        // clock on
-    GPIOC->MODER &= ~GPIO_MODER_MODER13_Msk;    // MODER13 = 00: input
+    key.port->MODER &= ~(0x3U << (key.number * 2));    // 00: input
 }
 
 int button_pressed(void)
 {
-    return (GPIOC->IDR & GPIO_IDR_ID13) == 0;   // IDR13 = 0: pressed
+    return (key.port->IDR & (1U << key.number)) == 0;    // 0: pressed
 }

@@ -1,25 +1,27 @@
 #include "driver_gpio.h"
-#include "regs.h"
+
+static const gpio_pin_t led = {GPIOC, GPIO_PIN_13}; /* active low (bluepill schematic) */
 
 /* LED on PC13, active low (Bluepill schematic) */
 void led_init(void)
 {
     RCC->APB2ENR |= RCC_APB2ENR_IOPCEN;                         /* clock on */
-    GPIOC->CRH &= ~(GPIO_CRH_CNF13_Msk | GPIO_CRH_MODE13_Msk);  /* CNF13, MODE13: clear the field */
-    GPIOC->CRH |= ((uint32_t)GPIO_MODE_OUTPUT_2MHZ << GPIO_CRH_MODE13_Pos);    /* CNF13 = 00, MODE13 = 10: output 2 MHz */
+    /* pins 8 to 15 are in CRH, 4 bits per pin: MODE (2 bits), then CNF (2 bits) */
+    led.port->CRH &= ~(0xFU << ((led.number - 8) * 4));       /* clear: CNF = 00, push-pull */
+    led.port->CRH |= ((uint32_t)GPIO_MODE_OUTPUT_2MHZ << ((led.number - 8) * 4));  /* MODE = 10: output 2 MHz */
 }
 
 void led_toggle(void)
 {
-    GPIOC->ODR ^= GPIO_ODR_ODR13;               /* PC13 high or low */
+    led.port->ODR ^= (1U << led.number);               /* high or low */
 }
 
 void led_on(void)
 {
-    GPIOC->BSRR = GPIO_BSRR_BR13;               /* PC13 low, LED on */
+    led.port->BSRR = (1U << (led.number + 16));        /* reset bit: low, LED on */
 }
 
 void led_off(void)
 {
-    GPIOC->BSRR = GPIO_BSRR_BS13;               /* PC13 high, LED off */
+    led.port->BSRR = (1U << led.number);               /* set bit: high, LED off */
 }

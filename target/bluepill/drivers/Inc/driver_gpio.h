@@ -1,6 +1,56 @@
 #ifndef DRIVER_GPIO_H
 #define DRIVER_GPIO_H
 
+#include <stdint.h>
+#include "stm32f1xx.h"
+
+/* pin number inside a port */
+typedef enum
+{
+    GPIO_PIN_0 = 0,
+    GPIO_PIN_1,
+    GPIO_PIN_2,
+    GPIO_PIN_3,
+    GPIO_PIN_4,
+    GPIO_PIN_5,
+    GPIO_PIN_6,
+    GPIO_PIN_7,
+    GPIO_PIN_8,
+    GPIO_PIN_9,
+    GPIO_PIN_10,
+    GPIO_PIN_11,
+    GPIO_PIN_12,
+    GPIO_PIN_13,
+    GPIO_PIN_14,
+    GPIO_PIN_15
+} gpio_pin_number_e;
+
+/* a pin is a port and a number */
+typedef struct
+{
+    GPIO_TypeDef     *port;
+    gpio_pin_number_e number;
+} gpio_pin_t;
+
+/* values of the MODE field of CRL/CRH (RM0008 9.2.2): input, or output and its speed */
+typedef enum
+{
+    GPIO_MODE_INPUT = 0,            /* 00 */
+    GPIO_MODE_OUTPUT_10MHZ = 1,     /* 01 */
+    GPIO_MODE_OUTPUT_2MHZ = 2,      /* 10 */
+    GPIO_MODE_OUTPUT_50MHZ = 3      /* 11 */
+} gpio_mode_e;
+
+/* values of the CNF field of CRL/CRH in output mode (RM0008 9.2.2) */
+typedef enum
+{
+    GPIO_CNF_OUT_PP = 0,            /* 00: push-pull, drives high and low */
+    GPIO_CNF_OUT_OD = 1,            /* 01: open-drain, drives low only */
+    GPIO_CNF_OUT_AF_PP = 2,         /* 10: alternate function push-pull */
+    GPIO_CNF_OUT_AF_OD = 3          /* 11: alternate function open-drain */
+} gpio_cnf_out_e;
+
+
 /* what the driver offers to the application */
 void led_init(void);
 void led_on(void);
