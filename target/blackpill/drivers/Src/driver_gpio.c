@@ -1,8 +1,5 @@
 #include "driver_gpio.h"
 
-static const gpio_pin_t led = {GPIOC, GPIO_PIN_13}; // active low (blackpill schematic)
-static const gpio_pin_t key = {GPIOA, GPIO_PIN_0};  // to GND when pressed
-
 // private: only this file can call it
 static void gpio_clock_enable(GPIO_TypeDef *port)
 {
@@ -47,22 +44,43 @@ void gpio_init(const gpio_config_t *config)
     port->MODER |= ((uint32_t)config->mode << (n * 2));
 }
 
-void led_toggle(void)
+void gpio_set(gpio_pin_t pin)
 {
-    led.port->ODR ^= (1U << led.number);               // high or low
+    pin.port->BSRR = (1U << pin.number);
 }
 
-void led_on(void)
+void gpio_clear(gpio_pin_t pin)
 {
-    led.port->BSRR = (1U << (led.number + 16));        // reset bit: low, LED on
+    pin.port->BSRR = (1U << (pin.number + 16));
 }
 
-void led_off(void)
+void gpio_write(gpio_pin_t pin, gpio_state_e state)
 {
-    led.port->BSRR = (1U << led.number);               // set bit: high, LED off
+    if(state == GPIO_STATE_HIGH)
+    {
+        gpio_set(pin);
+    }else
+    {
+        gpio_clear(pin);
+    }
 }
 
-int button_pressed(void)
+void gpio_toggle(gpio_pin_t pin)
 {
-    return (key.port->IDR & (1U << key.number)) == 0;    // 0: pressed
+    if(pin.port->ODR & (1U << pin.number))              // high now?
+    {
+        gpio_clear(pin);
+    }else
+    {
+        gpio_set(pin);
+    }
+}
+
+gpio_state_e gpio_read(gpio_pin_t pin)
+{
+    if(pin.port->IDR & (1U << pin.number))
+    {
+        return GPIO_STATE_HIGH;
+    }
+    return GPIO_STATE_LOW;
 }
