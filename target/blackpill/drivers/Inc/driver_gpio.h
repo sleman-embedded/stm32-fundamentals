@@ -105,16 +105,34 @@ typedef struct
 } gpio_config_t;
 
 
-// what the driver offers to the application
-void gpio_init(const gpio_config_t *config);
+/** @brief Turn on the clock of a port (RCC_AHB1ENR). */
 void gpio_clock_enable(GPIO_TypeDef *port);
+
+/** @brief Turn off the clock of a port. Its registers keep their values. */
 void gpio_clock_disable(GPIO_TypeDef *port);
+
+/** @brief Put every register of a port back to its reset value (RCC_AHB1RSTR). */
 void gpio_port_reset(GPIO_TypeDef *port);
 
+/** @brief Turn on the clock of the port and configure one pin. Mode is written last. */
+void gpio_init(const gpio_config_t *config);
+
+/** @brief Call gpio_init for each entry of a table of configs. */
+void gpio_init_table(const gpio_config_t *table, uint32_t count);
+
+/** @brief Drive the pin high (BSRR, atomic). */
 void gpio_set(gpio_pin_t pin);
+
+/** @brief Drive the pin low (BSRR, atomic). */
 void gpio_clear(gpio_pin_t pin);
+
+/** @brief Drive the pin high or low. */
 void gpio_write(gpio_pin_t pin, gpio_state_e state);
+
+/** @brief Invert the output of the pin. */
 void gpio_toggle(gpio_pin_t pin);
+
+/** @brief Read the level on the pin (IDR). */
 gpio_state_e gpio_read(gpio_pin_t pin);
 
 #endif
