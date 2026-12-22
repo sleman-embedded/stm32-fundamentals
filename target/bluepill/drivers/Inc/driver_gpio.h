@@ -68,6 +68,9 @@ typedef struct
 
 /* what the driver offers to the application */
 void gpio_init(const gpio_config_t *config);
+void gpio_clock_enable(GPIO_TypeDef *port);
+void gpio_clock_disable(GPIO_TypeDef *port);
+void gpio_port_reset(GPIO_TypeDef *port);
 
 void gpio_set(gpio_pin_t pin);
 void gpio_clear(gpio_pin_t pin);

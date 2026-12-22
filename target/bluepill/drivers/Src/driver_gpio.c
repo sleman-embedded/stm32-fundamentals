@@ -1,24 +1,44 @@
 #include "driver_gpio.h"
 
-/* private: only this file can call it */
-static void gpio_clock_enable(GPIO_TypeDef *port)
+/* private: the enable bit of a port (RM0008, RCC_APB2ENR) */
+static uint32_t gpio_clock_bit(GPIO_TypeDef *port)
 {
     if(port == GPIOA)
     {
-        RCC->APB2ENR |= RCC_APB2ENR_IOPAEN;
+        return RCC_APB2ENR_IOPAEN;
     }else if(port == GPIOB)
     {
-        RCC->APB2ENR |= RCC_APB2ENR_IOPBEN;
+        return RCC_APB2ENR_IOPBEN;
     }else if(port == GPIOC)
     {
-        RCC->APB2ENR |= RCC_APB2ENR_IOPCEN;
+        return RCC_APB2ENR_IOPCEN;
     }else if(port == GPIOD)
     {
-        RCC->APB2ENR |= RCC_APB2ENR_IOPDEN;
+        return RCC_APB2ENR_IOPDEN;
     }else if(port == GPIOE)
     {
-        RCC->APB2ENR |= RCC_APB2ENR_IOPEEN;
+        return RCC_APB2ENR_IOPEEN;
     }
+    return 0;
+}
+
+void gpio_clock_enable(GPIO_TypeDef *port)
+{
+    RCC->APB2ENR |= gpio_clock_bit(port);
+}
+
+void gpio_clock_disable(GPIO_TypeDef *port)
+{
+    RCC->APB2ENR &= ~gpio_clock_bit(port);
+}
+
+/* all registers of the port back to their reset values (RM0008, RCC_APB2RSTR) */
+void gpio_port_reset(GPIO_TypeDef *port)
+{
+    uint32_t bit = gpio_clock_bit(port);    /* same position in APB2RSTR */
+
+    RCC->APB2RSTR |= bit;                   /* hold the port in reset */
+    RCC->APB2RSTR &= ~bit;                  /* release it */
 }
 
 void gpio_init(const gpio_config_t *config)

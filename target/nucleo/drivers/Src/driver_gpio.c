@@ -1,27 +1,47 @@
 #include "driver_gpio.h"
 
-// private: only this file can call it
-static void gpio_clock_enable(GPIO_TypeDef *port)
+// private: the enable bit of a port (RM0368, RCC_AHB1ENR)
+static uint32_t gpio_clock_bit(GPIO_TypeDef *port)
 {
     if(port == GPIOA)
     {
-        RCC->AHB1ENR |= RCC_AHB1ENR_GPIOAEN;
+        return RCC_AHB1ENR_GPIOAEN;
     }else if(port == GPIOB)
     {
-        RCC->AHB1ENR |= RCC_AHB1ENR_GPIOBEN;
+        return RCC_AHB1ENR_GPIOBEN;
     }else if(port == GPIOC)
     {
-        RCC->AHB1ENR |= RCC_AHB1ENR_GPIOCEN;
+        return RCC_AHB1ENR_GPIOCEN;
     }else if(port == GPIOD)
     {
-        RCC->AHB1ENR |= RCC_AHB1ENR_GPIODEN;
+        return RCC_AHB1ENR_GPIODEN;
     }else if(port == GPIOE)
     {
-        RCC->AHB1ENR |= RCC_AHB1ENR_GPIOEEN;
+        return RCC_AHB1ENR_GPIOEEN;
     }else if(port == GPIOH)
     {
-        RCC->AHB1ENR |= RCC_AHB1ENR_GPIOHEN;
+        return RCC_AHB1ENR_GPIOHEN;
     }
+    return 0;
+}
+
+void gpio_clock_enable(GPIO_TypeDef *port)
+{
+    RCC->AHB1ENR |= gpio_clock_bit(port);
+}
+
+void gpio_clock_disable(GPIO_TypeDef *port)
+{
+    RCC->AHB1ENR &= ~gpio_clock_bit(port);
+}
+
+// all registers of the port back to their reset values (RM0368, RCC_AHB1RSTR)
+void gpio_port_reset(GPIO_TypeDef *port)
+{
+    uint32_t bit = gpio_clock_bit(port);    // same position in AHB1RSTR
+
+    RCC->AHB1RSTR |= bit;                   // hold the port in reset
+    RCC->AHB1RSTR &= ~bit;                  // release it
 }
 
 void gpio_init(const gpio_config_t *config)
@@ -39,6 +59,11 @@ void gpio_init(const gpio_config_t *config)
 
     port->PUPDR &= ~(0x3U << (n * 2));
     port->PUPDR |= ((uint32_t)config->pull << (n * 2));
+
+    uint32_t reg = n / 8;                   // AFR[0]: pins 0..7, AFR[1]: 8..15
+    uint32_t pos = (n % 8) * 4;             // 4 bits per pin
+    port->AFR[reg] &= ~(0xFU << pos);
+    port->AFR[reg] |= ((uint32_t)config->af << pos);
 
     port->MODER &= ~(0x3U << (n * 2));           // mode last
     port->MODER |= ((uint32_t)config->mode << (n * 2));
