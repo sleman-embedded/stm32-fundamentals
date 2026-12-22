@@ -72,6 +72,27 @@ typedef enum
     GPIO_SPEED_HIGH = 3             // 11
 } gpio_speed_e;
 
+// alternate functions (AFRL/AFRH, RM0383 8.4.9, 8.4.10)
+typedef enum
+{
+    GPIO_AF0 = 0,
+    GPIO_AF1,
+    GPIO_AF2,
+    GPIO_AF3,
+    GPIO_AF4,
+    GPIO_AF5,
+    GPIO_AF6,
+    GPIO_AF7,
+    GPIO_AF8,
+    GPIO_AF9,
+    GPIO_AF10,
+    GPIO_AF11,
+    GPIO_AF12,
+    GPIO_AF13,
+    GPIO_AF14,
+    GPIO_AF15
+} gpio_af_e;
+
 // how to configure one pin
 typedef struct
 {
@@ -80,11 +101,15 @@ typedef struct
     gpio_otype_e    otype;
     gpio_speed_e    speed;
     gpio_pull_e     pull;
+    gpio_af_e       af;
 } gpio_config_t;
 
 
 // what the driver offers to the application
 void gpio_init(const gpio_config_t *config);
+void gpio_clock_enable(GPIO_TypeDef *port);
+void gpio_clock_disable(GPIO_TypeDef *port);
+void gpio_port_reset(GPIO_TypeDef *port);
 
 void gpio_set(gpio_pin_t pin);
 void gpio_clear(gpio_pin_t pin);
