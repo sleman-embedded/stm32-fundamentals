@@ -22,7 +22,7 @@ void HardFault_Handler(void)
 {
     while(1)                    /* fast blink: something went wrong */
     {
-        led_toggle();
+        gpio_toggle(led_config.pin);
         delay(25000);
     }
 }
@@ -35,11 +35,11 @@ int main(void)
     {
         if(step % 2 == 0)
         {
-            led_off();
+            gpio_set(led_config.pin);       /* high: LED off */
         }
         else
         {
-            led_on();
+            gpio_clear(led_config.pin);     /* low: LED on */
         }
         delay(pattern[step] * unit);
         step = (step + 1) % sizeof(pattern);

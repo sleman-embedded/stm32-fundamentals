@@ -25,7 +25,7 @@ void HardFault_Handler(void)
 {
     while(1)                    // fast blink: something went wrong
     {
-        led_toggle();
+        gpio_toggle(led_config.pin);
         delay(50000);
     }
 }
@@ -39,15 +39,15 @@ int main(void)
     {
         if(step % 2 == 0)
         {
-            led_on();
+            gpio_set(led_config.pin);       // high: LED on
         }
         else
         {
-            led_off();
+            gpio_clear(led_config.pin);     // low: LED off
         }
 
         uint32_t length = pattern[step] * unit;
-        if(button_pressed())
+        if(gpio_read(key_config.pin) == GPIO_STATE_LOW)
         {
             length = length / 4;    // B1 held: 4 times faster
         }

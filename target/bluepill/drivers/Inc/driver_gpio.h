@@ -32,6 +32,13 @@ typedef struct
     gpio_pin_number_e number;
 } gpio_pin_t;
 
+/* logic level of a pin */
+typedef enum
+{
+    GPIO_STATE_LOW = 0,
+    GPIO_STATE_HIGH = 1
+} gpio_state_e;
+
 /* values of the MODE field of CRL/CRH (RM0008 9.2.2): input, or output and its speed */
 typedef enum
 {
@@ -62,8 +69,10 @@ typedef struct
 /* what the driver offers to the application */
 void gpio_init(const gpio_config_t *config);
 
-void led_on(void);
-void led_off(void);
-void led_toggle(void);
+void gpio_set(gpio_pin_t pin);
+void gpio_clear(gpio_pin_t pin);
+void gpio_write(gpio_pin_t pin, gpio_state_e state);
+void gpio_toggle(gpio_pin_t pin);
+gpio_state_e gpio_read(gpio_pin_t pin);
 
 #endif

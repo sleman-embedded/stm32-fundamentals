@@ -1,7 +1,5 @@
 #include "driver_gpio.h"
 
-static const gpio_pin_t led = {GPIOC, GPIO_PIN_13}; /* active low (bluepill schematic) */
-
 /* private: only this file can call it */
 static void gpio_clock_enable(GPIO_TypeDef *port)
 {
@@ -38,17 +36,43 @@ void gpio_init(const gpio_config_t *config)
     *cr |= (((uint32_t)config->cnf << 2) | (uint32_t)config->mode) << shift;
 }
 
-void led_toggle(void)
+void gpio_set(gpio_pin_t pin)
 {
-    led.port->ODR ^= (1U << led.number);               /* high or low */
+    pin.port->BSRR = (1U << pin.number);                /* set bit: high */
 }
 
-void led_on(void)
+void gpio_clear(gpio_pin_t pin)
 {
-    led.port->BSRR = (1U << (led.number + 16));        /* reset bit: low, LED on */
+    pin.port->BSRR = (1U << (pin.number + 16));         /* reset bit: low */
 }
 
-void led_off(void)
+void gpio_write(gpio_pin_t pin, gpio_state_e state)
 {
-    led.port->BSRR = (1U << led.number);               /* set bit: high, LED off */
+    if(state == GPIO_STATE_HIGH)
+    {
+        gpio_set(pin);
+    }else
+    {
+        gpio_clear(pin);
+    }
+}
+
+void gpio_toggle(gpio_pin_t pin)
+{
+    if(pin.port->ODR & (1U << pin.number))              /* high now? */
+    {
+        gpio_clear(pin);
+    }else
+    {
+        gpio_set(pin);
+    }
+}
+
+gpio_state_e gpio_read(gpio_pin_t pin)
+{
+    if(pin.port->IDR & (1U << pin.number))
+    {
+        return GPIO_STATE_HIGH;
+    }
+    return GPIO_STATE_LOW;
 }
