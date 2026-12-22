@@ -56,6 +56,14 @@ void gpio_init(const gpio_config_t *config)
     *cr |= (((uint32_t)config->cnf << 2) | (uint32_t)config->mode) << shift;
 }
 
+void gpio_init_table(const gpio_config_t *table, uint32_t count)
+{
+    for(uint32_t i = 0; i < count; i++)
+    {
+        gpio_init(&table[i]);
+    }
+}
+
 void gpio_set(gpio_pin_t pin)
 {
     pin.port->BSRR = (1U << pin.number);                /* set bit: high */
