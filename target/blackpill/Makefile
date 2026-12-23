@@ -17,7 +17,7 @@ CFLAGS   = -mcpu=cortex-m4 -mthumb -Wall $(OPT) -DSTM32F411xE
 INCLUDES = -Iapp/Inc -I drivers/Device/cmsis/Inc -I drivers/Inc
 LDFLAGS  = -nostdlib -T $(LDSCRIPT) -Wl,-Map=blink.map
 
-OBJS = $(BUILD)/main.o	$(BUILD)/startup.o $(BUILD)/driver_gpio.o
+OBJS = $(BUILD)/main.o	$(BUILD)/startup.o $(BUILD)/driver_gpio.o $(BUILD)/driver_systick.o
 
 .PHONY: flash clean
 
