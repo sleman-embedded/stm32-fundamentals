@@ -1,5 +1,10 @@
 #include "driver_gpio.h"
+#include "driver_systick.h"
 #include <stdint.h>
+
+const uint8_t pattern[] = {6, 1, 1, 1};     // blink pattern in steps
+uint32_t unit_ms = 150;                     // length of one step
+uint32_t step;                              // where we are in the pattern
 
 // the pins of this board, by name
 enum
@@ -16,6 +21,7 @@ static const gpio_config_t pins[] = {
     [PIN_UART_TX] = {.pin = {GPIOA, GPIO_PIN_9},  .mode = GPIO_MODE_ALTFN, .af = GPIO_AF7},
 };
 
+// busy loop: in a fault the SysTick interrupt can't run
 static void delay(uint32_t count)
 {
     for(volatile uint32_t i = 0; i < count; i++)
@@ -32,30 +38,29 @@ void HardFault_Handler(void)
     }
 }
 
-// the CPU jumps here on every SysTick interrupt (vector table, 0x3C)
-void SysTick_Handler(void)
-{
-    static uint32_t count = 0;      // keeps its value between calls
-
-    count++;
-    if(count == 500)                // 500 ticks of 1 ms
-    {
-        count = 0;
-        gpio_toggle(pins[PIN_LED].pin);
-    }
-}
-
 int main(void)
 {
     gpio_init_table(pins, sizeof(pins) / sizeof(pins[0]));
-
-    SysTick->LOAD = 16000 - 1;                  // 16 MHz / 16000 = one tick per ms
-    SysTick->VAL = 0;                           // start counting from LOAD
-    SysTick->CTRL = SysTick_CTRL_CLKSOURCE_Msk  // processor clock
-                  | SysTick_CTRL_TICKINT_Msk    // interrupt at zero
-                  | SysTick_CTRL_ENABLE_Msk;    // start
+    systick_init(16000000);                     // HSI, 16 MHz
 
     while(1)
     {
+        if(step % 2 == 0)
+        {
+            gpio_set(pins[PIN_LED].pin);       // high: LED on
+        }
+        else
+        {
+            gpio_clear(pins[PIN_LED].pin);     // low: LED off
+        }
+
+        uint32_t length = pattern[step] * unit_ms;
+        if(gpio_read(pins[PIN_KEY].pin) == GPIO_STATE_LOW)
+        {
+            length = length / 4;    // B1 held: 4 times faster
+        }
+        systick_delay_ms(length);
+
+        step = (step + 1) % sizeof(pattern);
     }
 }
