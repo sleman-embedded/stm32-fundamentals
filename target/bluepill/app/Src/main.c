@@ -1,11 +1,6 @@
 #include "driver_gpio.h"
 #include <stdint.h>
 
-
-const uint8_t pattern[] = {6, 1, 1, 1};     /* blink pattern in steps */
-uint32_t unit = 100000;                     /* length of one step */
-uint32_t step;                              /* where we are in the pattern */
-
 /* the pins of this board, by name */
 enum
 {
@@ -35,21 +30,30 @@ void HardFault_Handler(void)
     }
 }
 
+/* the CPU jumps here on every SysTick interrupt (vector table, 0x3C) */
+void SysTick_Handler(void)
+{
+    static uint32_t count = 0;      /* keeps its value between calls */
+
+    count++;
+    if(count == 500)                /* 500 ticks of 1 ms */
+    {
+        count = 0;
+        gpio_toggle(pins[PIN_LED].pin);
+    }
+}
+
 int main(void)
 {
     gpio_init_table(pins, sizeof(pins) / sizeof(pins[0]));
 
+    SysTick->LOAD = 8000 - 1;                   /* 8 MHz / 8000 = one tick per ms */
+    SysTick->VAL = 0;                           /* start counting from LOAD */
+    SysTick->CTRL = SysTick_CTRL_CLKSOURCE_Msk  /* processor clock */
+                  | SysTick_CTRL_TICKINT_Msk    /* interrupt at zero */
+                  | SysTick_CTRL_ENABLE_Msk;    /* start */
+
     while(1)
     {
-        if(step % 2 == 0)
-        {
-            gpio_set(pins[PIN_LED].pin);       /* high: LED off */
-        }
-        else
-        {
-            gpio_clear(pins[PIN_LED].pin);     /* low: LED on */
-        }
-        delay(pattern[step] * unit);
-        step = (step + 1) % sizeof(pattern);
     }
 }
