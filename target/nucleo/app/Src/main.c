@@ -43,9 +43,20 @@ int main(void)
     gpio_init_table(pins, sizeof(pins) / sizeof(pins[0]));
     systick_init(16000000);                     // HSI, 16 MHz
 
+    systick_timeout_t step_timeout;
+    systick_timeout_start(&step_timeout, pattern[step] * unit_ms);
+
     while(1)
     {
-        if(step % 2 == 0)
+        // task 1: move the pattern one step when its time is over
+        if(systick_timeout_expired(&step_timeout))
+        {
+            step = (step + 1) % sizeof(pattern);
+            systick_timeout_start(&step_timeout, pattern[step] * unit_ms);
+        }
+
+        // task 2: B1 held turns the LED on, at once
+        if(gpio_read(pins[PIN_KEY].pin) == GPIO_STATE_LOW || step % 2 == 1)
         {
             gpio_set(pins[PIN_LED].pin);       // high: LED on
         }
@@ -53,14 +64,5 @@ int main(void)
         {
             gpio_clear(pins[PIN_LED].pin);     // low: LED off
         }
-
-        uint32_t length = pattern[step] * unit_ms;
-        if(gpio_read(pins[PIN_KEY].pin) == GPIO_STATE_LOW)
-        {
-            length = length / 4;    // B1 held: 4 times faster
-        }
-        systick_delay_ms(length);
-
-        step = (step + 1) % sizeof(pattern);
     }
 }

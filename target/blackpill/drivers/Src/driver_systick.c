@@ -33,3 +33,14 @@ void SysTick_Handler(void)
 {
     ticks_ms++;
 }
+
+void systick_timeout_start(systick_timeout_t *timeout, uint32_t duration_ms)
+{
+    timeout->start_ms = systick_get_ms();
+    timeout->duration_ms = duration_ms;
+}
+
+bool systick_timeout_expired(const systick_timeout_t *timeout)
+{
+    return (systick_get_ms() - timeout->start_ms) >= timeout->duration_ms;
+}

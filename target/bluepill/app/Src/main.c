@@ -41,17 +41,26 @@ int main(void)
     gpio_init_table(pins, sizeof(pins) / sizeof(pins[0]));
     systick_init(8000000);                      /* HSI, 8 MHz */
 
+    systick_timeout_t step_timeout;
+    systick_timeout_start(&step_timeout, pattern[step] * unit_ms);
+
     while(1)
     {
-        if(step % 2 == 0)
+        /* task 1: move the pattern one step when its time is over */
+        if(systick_timeout_expired(&step_timeout))
         {
-            gpio_set(pins[PIN_LED].pin);       /* high: LED off */
+            step = (step + 1) % sizeof(pattern);
+            systick_timeout_start(&step_timeout, pattern[step] * unit_ms);
         }
-        else
+
+        /* task 2: the LED follows the pattern (no user button on this board) */
+        if(step % 2 == 1)
         {
             gpio_clear(pins[PIN_LED].pin);     /* low: LED on */
         }
-        systick_delay_ms(pattern[step] * unit_ms);
-        step = (step + 1) % sizeof(pattern);
+        else
+        {
+            gpio_set(pins[PIN_LED].pin);       /* high: LED off */
+        }
     }
 }
