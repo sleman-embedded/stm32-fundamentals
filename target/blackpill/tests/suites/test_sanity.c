@@ -9,3 +9,4 @@ void test_sanity_suite(void)
 {
     RUN_TEST(test_pass);
 }
+

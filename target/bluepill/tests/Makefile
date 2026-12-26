@@ -30,7 +30,8 @@ INCLUDES = -Iframework -I../drivers/Inc -I../drivers/Device/cmsis/Inc
 LDFLAGS  = -nostdlib -T $(LDSCRIPT) -Wl,-Map=$(BUILD)/tests.map
 
 # no app/Src/main.c: main_test.c has its own main
-TESTS   = $(BUILD)/main_test.o $(BUILD)/ttest.o $(BUILD)/test_sanity.o $(BUILD)/test_gpio.o
+TESTS   = $(BUILD)/main_test.o $(BUILD)/ttest.o $(BUILD)/test_sanity.o $(BUILD)/test_gpio.o \
+          $(BUILD)/test_systick.o
 DRIVERS = $(BUILD)/driver_gpio.o $(BUILD)/driver_systick.o $(BUILD)/startup.o
 
 .PHONY: test flash flash-jlink clean

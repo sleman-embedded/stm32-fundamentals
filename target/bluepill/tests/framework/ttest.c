@@ -27,6 +27,7 @@ void ttest_run(void (*test)(void), const char *name)
 {
     current_test = name;
     current_failed = false;
+    ttest_results.running = name;           /* the runner shows it on a timeout */
 
     test();                                 /* call through the pointer */
     ttest_results.total++;

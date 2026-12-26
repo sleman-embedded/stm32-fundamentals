@@ -61,7 +61,26 @@ def symbol_address(elf, name):
         if fields[-1] == name:
             return int(fields[0], 16)
     print("Symbol", name, "not found in", elf)
+
     sys.exit(1)
+# function and line of an address, from addr2line
+def function_at(elf, address):
+    addr2line = subprocess.run(["arm-none-eabi-addr2line", "-f", "-s", "-e", elf, hex(address)],
+                               capture_output=True, text=True, check=True)
+    function, line = addr2line.stdout.splitlines()[:2]
+    return f"{function} ({line.split()[0]})"     # drop "(discriminator 1)"
+
+# which test was running, and where the CPU is now
+def where_stuck(ocd, elf, results):
+    running = ocd.read_words(results + 36, 1)[0]        # field 10: running
+    ocd.cmd("halt")
+    pc = int(ocd.cmd("reg pc").split()[-1], 16)
+    xpsr = int(ocd.cmd("reg 16").split()[-1], 16)  # 16 = xPSR (the name changes)
+
+    print(f"TIMEOUT in {ocd.read_string(running)}: stuck in {function_at(elf, pc)}")
+    exception = xpsr & 0x1FF                # 0: none, 3: HardFault (row of the vector table)
+    if exception:
+        print(f"  inside exception {exception}")
 
 def main():
     parser = argparse.ArgumentParser()
@@ -86,7 +105,7 @@ def main():
         if magic == MAGIC and state == STATE_DONE:
             break
         if time.time() > deadline:
-            print("TIMEOUT")
+            where_stuck(ocd, args.elf, results)
             ocd.close()
             sys.exit(1)
         time.sleep(0.2)

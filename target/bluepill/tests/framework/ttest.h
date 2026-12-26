@@ -24,6 +24,7 @@ typedef struct
     uint32_t    fail_line;
     uint32_t    fail_expected;
     uint32_t    fail_actual;
+    const char *running;                    /* the test running now */
 } ttest_results_t;
 
 void ttest_begin(void);
