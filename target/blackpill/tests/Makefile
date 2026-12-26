@@ -2,6 +2,15 @@ CC   = arm-none-eabi-gcc
 SIZE = arm-none-eabi-size
 OPENOCD = openocd -f interface/stlink.cfg -f target/stm32f4x.cfg
 
+PROBE  ?= stlink
+
+ifeq ($(OS),Windows_NT)
+    PYTHON = python
+else
+    PYTHON = python3
+endif
+
+
 PROFILE ?= debug
 BUILD    = build/$(PROFILE)
 
@@ -23,7 +32,7 @@ LDFLAGS  = -nostdlib -T $(LDSCRIPT) -Wl,-Map=$(BUILD)/tests.map
 TESTS   = $(BUILD)/main_test.o $(BUILD)/ttest.o $(BUILD)/test_sanity.o $(BUILD)/test_gpio.o
 DRIVERS = $(BUILD)/driver_gpio.o $(BUILD)/driver_systick.o $(BUILD)/startup.o
 
-.PHONY: flash clean
+.PHONY: test flash clean
 
 $(BUILD)/tests.elf: $(TESTS) $(DRIVERS) $(LDSCRIPT)
 	$(CC) $(CFLAGS) $(LDFLAGS) $(TESTS) $(DRIVERS) -o $@
@@ -48,6 +57,9 @@ $(BUILD)/%.o: ../drivers/Src/%.c
 $(BUILD)/%.o: ../drivers/Device/startup/%.c
 	mkdir -p $(BUILD)
 	$(CC) $(CFLAGS) $(DRIVER_OPT) $(INCLUDES) -c $< -o $@
+
+test: $(BUILD)/tests.elf
+	$(PYTHON) run_tests.py --probe $(PROBE) $<
 
 flash: $(BUILD)/tests.elf
 	$(OPENOCD) -c "program $< verify reset exit"
