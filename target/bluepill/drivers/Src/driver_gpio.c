@@ -104,3 +104,11 @@ gpio_state_e gpio_read(gpio_pin_t pin)
     }
     return GPIO_STATE_LOW;
 }
+
+gpio_mode_e gpio_get_mode(gpio_pin_t pin)
+{
+    /* pins 0 to 7 in CRL, 8 to 15 in CRH: MODE is the low 2 bits of the 4 */
+    uint32_t cr = (pin.number < 8) ? pin.port->CRL : pin.port->CRH;
+
+    return (gpio_mode_e)((cr >> ((pin.number % 8) * 4)) & 0x3U);
+}

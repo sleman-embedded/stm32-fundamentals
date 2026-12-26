@@ -96,4 +96,7 @@ void gpio_toggle(gpio_pin_t pin);
 /** @brief Read the level on the pin (IDR). */
 gpio_state_e gpio_read(gpio_pin_t pin);
 
+/** @brief Read the mode of the pin back from CRL/CRH. */
+gpio_mode_e gpio_get_mode(gpio_pin_t pin);
+
 #endif

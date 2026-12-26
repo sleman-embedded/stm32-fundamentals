@@ -92,6 +92,15 @@ static void test_read_pull_up_and_down(void)
     TEST_ASSERT_EQ(GPIO_STATE_LOW, gpio_read(pb5));
 }
 
+static void test_get_mode(void)
+{
+    setup();
+    gpio_config_t config = {.pin = pb5, .mode = GPIO_MODE_OUTPUT};
+    gpio_init(&config);
+
+    TEST_ASSERT_EQ(GPIO_MODE_OUTPUT, gpio_get_mode(pb5));
+}
+
 void test_gpio_suite(void)
 {
     RUN_TEST(test_port_reset);
@@ -100,4 +109,5 @@ void test_gpio_suite(void)
     RUN_TEST(test_init_af);
     RUN_TEST(test_set_and_clear);
     RUN_TEST(test_read_pull_up_and_down);
+    RUN_TEST(test_get_mode);
 }

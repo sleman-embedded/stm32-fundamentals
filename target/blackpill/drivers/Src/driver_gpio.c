@@ -117,3 +117,8 @@ gpio_state_e gpio_read(gpio_pin_t pin)
     }
     return GPIO_STATE_LOW;
 }
+
+gpio_mode_e gpio_get_mode(gpio_pin_t pin)
+{
+    return (gpio_mode_e)((pin.port->MODER >> (pin.number * 2)) & 0x3U);
+}
