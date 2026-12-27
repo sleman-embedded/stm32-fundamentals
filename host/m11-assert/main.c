@@ -14,7 +14,7 @@ int main(void)
     printf("this is %s, line %d\n", __FILE__, __LINE__);
 
     ASSERT(add(2, 2) == 4);         // passes: prints nothing
-    ASSERT(add(2, 2) == 5);         // fails: printes where and what
+    ASSERT(add(2, 2) == 5);         // fails: prints where and what
 
     return 0;
 }

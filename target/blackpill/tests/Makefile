@@ -67,6 +67,3 @@ flash: $(BUILD)/tests.elf
 
 clean:
 	rm -rf build
-
-clean:
-	rm -rf $(BUILD)
