@@ -110,4 +110,7 @@ void gpio_clock_enable(GPIO_TypeDef *port);
 /** @brief Turn off the clock of a port. Its registers keep their values. */
 void gpio_clock_disable(GPIO_TypeDef *port);
 
+/** @brief Change the mode of a pin (MODER). */
+void gpio_set_mode(gpio_pin_t pin, gpio_mode_e mode);
+
 #endif

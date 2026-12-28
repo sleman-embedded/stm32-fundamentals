@@ -17,3 +17,9 @@ void gpio_clock_disable(GPIO_TypeDef *port)
 {
     RCC->AHB1ENR &= ~gpio_clock_bit(port);
 }
+
+void gpio_set_mode(gpio_pin_t pin, gpio_mode_e mode)
+{
+    pin.port->MODER &= ~(0x3U << (pin.number * 2));
+    pin.port->MODER |= ((uint32_t)mode << (pin.number * 2));
+}
