@@ -17,3 +17,13 @@ void gpio_clock_disable(GPIO_TypeDef *port)
 {
     RCC->APB2ENR &= ~gpio_clock_bit(port);
 }
+
+void gpio_set_mode(gpio_pin_t pin, gpio_mode_e mode)
+{
+    /* pins 0 to 7 in CRL, 8 to 15 in CRH: MODE is the low 2 bits of the 4 */
+    volatile uint32_t *cr = (pin.number < 8) ? &pin.port->CRL : &pin.port->CRH;
+    uint32_t shift = (pin.number % 8) * 4;
+
+    *cr &= ~(0x3U << shift);
+    *cr |= ((uint32_t)mode << shift);
+}

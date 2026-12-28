@@ -1,10 +1,29 @@
 #include "ttest.h"
 #include "driver_gpio.h"
 
+#define GPIOB_MODER_RESET   0x00000280U     // PB3, PB4 used by JTAG (RM0368 8.4.1)
+
+static const gpio_pin_t pb5 = {GPIOB, GPIO_PIN_5};      // free on the Nucleo
+static const gpio_pin_t pb13 = {GPIOB, GPIO_PIN_13};
+
 // every test starts with the clocks of all ports off (reset value)
 static void setup(void)
 {
     RCC->AHB1ENR = 0;
+}
+
+// port B with its clock on and its registers at their reset values
+static void setup_gpiob(void)
+{
+    RCC->AHB1ENR = RCC_AHB1ENR_GPIOBEN;
+    RCC->AHB1RSTR = RCC_AHB1RSTR_GPIOBRST;      // hold port B in reset
+    RCC->AHB1RSTR = 0;                          // release it
+}
+
+// a field of 2 bits per pin
+static uint32_t field2(uint32_t reg, uint32_t n)
+{
+    return (reg >> (n * 2)) & 0x3U;
 }
 
 static void test_clock_enable_gpiob(void)
@@ -46,10 +65,52 @@ static void test_clock_disable(void)
     TEST_ASSERT_EQ(RCC_AHB1ENR_GPIOCEN, RCC->AHB1ENR);      // only C is left
 }
 
+static void test_set_mode_output(void)
+{
+    setup_gpiob();
+
+    gpio_set_mode(pb5, GPIO_MODE_OUTPUT);
+
+    TEST_ASSERT_EQ(GPIO_MODE_OUTPUT, field2(GPIOB->MODER, 5));
+}
+
+static void test_set_mode_high_pin(void)
+{
+    setup_gpiob();
+
+    gpio_set_mode(pb13, GPIO_MODE_OUTPUT);
+
+    TEST_ASSERT_EQ(GPIO_MODE_OUTPUT, field2(GPIOB->MODER, 13));
+}
+
+static void test_set_mode_overwrites(void)
+{
+    setup_gpiob();
+
+    gpio_set_mode(pb5, GPIO_MODE_ANALOG);       // 11
+    gpio_set_mode(pb5, GPIO_MODE_OUTPUT);       // 01
+
+    TEST_ASSERT_EQ(GPIO_MODE_OUTPUT, field2(GPIOB->MODER, 5));
+}
+
+static void test_set_mode_keeps_neighbors(void)
+{
+    setup_gpiob();
+
+    gpio_set_mode(pb5, GPIO_MODE_OUTPUT);
+
+    // the whole register: the reset value plus our bit
+    TEST_ASSERT_EQ(GPIOB_MODER_RESET | (0x1U << 10), GPIOB->MODER);
+}
+
 void test_gpio_suite(void)
 {
     RUN_TEST(test_clock_enable_gpiob);
     RUN_TEST(test_clock_enable_gpioh);
     RUN_TEST(test_clock_enable_two_ports);
     RUN_TEST(test_clock_disable);
+    RUN_TEST(test_set_mode_output);
+    RUN_TEST(test_set_mode_high_pin);
+    RUN_TEST(test_set_mode_overwrites);
+    RUN_TEST(test_set_mode_keeps_neighbors);
 }

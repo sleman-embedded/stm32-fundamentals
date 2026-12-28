@@ -1,10 +1,29 @@
 #include "ttest.h"
 #include "driver_gpio.h"
 
+#define GPIO_CR_RESET       0x44444444U     /* CRL and CRH: all floating inputs (RM0008 9.2.1, 9.2.2) */
+
+static const gpio_pin_t pb5 = {GPIOB, GPIO_PIN_5};      /* free on the Bluepill */
+static const gpio_pin_t pb13 = {GPIOB, GPIO_PIN_13};
+
 /* every test starts with the clocks of all ports off (reset value) */
 static void setup(void)
 {
     RCC->APB2ENR = 0;
+}
+
+/* port B with its clock on and its registers at their reset values */
+static void setup_gpiob(void)
+{
+    RCC->APB2ENR = RCC_APB2ENR_IOPBEN;
+    RCC->APB2RSTR = RCC_APB2RSTR_IOPBRST;       /* hold port B in reset */
+    RCC->APB2RSTR = 0;                          /* release it */
+}
+
+/* the MODE field of a pin: the low 2 bits of its 4 */
+static uint32_t field_mode(uint32_t reg, uint32_t n)
+{
+    return (reg >> ((n % 8) * 4)) & 0x3U;
 }
 
 static void test_clock_enable_gpiob(void)
@@ -46,10 +65,52 @@ static void test_clock_disable(void)
     TEST_ASSERT_EQ(RCC_APB2ENR_IOPCEN, RCC->APB2ENR);      /* only C is left */
 }
 
+static void test_set_mode_output(void)
+{
+    setup_gpiob();
+
+    gpio_set_mode(pb5, GPIO_MODE_OUTPUT_2MHZ);
+
+    TEST_ASSERT_EQ(GPIO_MODE_OUTPUT_2MHZ, field_mode(GPIOB->CRL, 5));
+}
+
+static void test_set_mode_high_pin(void)
+{
+    setup_gpiob();
+
+    gpio_set_mode(pb13, GPIO_MODE_OUTPUT_2MHZ);
+
+    TEST_ASSERT_EQ(GPIO_MODE_OUTPUT_2MHZ, field_mode(GPIOB->CRH, 13));      /* pin 13: CRH */
+}
+
+static void test_set_mode_overwrites(void)
+{
+    setup_gpiob();
+
+    gpio_set_mode(pb5, GPIO_MODE_OUTPUT_50MHZ);     /* 11 */
+    gpio_set_mode(pb5, GPIO_MODE_OUTPUT_2MHZ);      /* 10 */
+
+    TEST_ASSERT_EQ(GPIO_MODE_OUTPUT_2MHZ, field_mode(GPIOB->CRL, 5));
+}
+
+static void test_set_mode_keeps_neighbors(void)
+{
+    setup_gpiob();
+
+    gpio_set_mode(pb5, GPIO_MODE_OUTPUT_2MHZ);
+
+    /* the whole register: the reset value plus our bit */
+    TEST_ASSERT_EQ(GPIO_CR_RESET | (0x2U << 20), GPIOB->CRL);
+}
+
 void test_gpio_suite(void)
 {
     RUN_TEST(test_clock_enable_gpiob);
     RUN_TEST(test_clock_enable_gpiod);
     RUN_TEST(test_clock_enable_two_ports);
     RUN_TEST(test_clock_disable);
+    RUN_TEST(test_set_mode_output);
+    RUN_TEST(test_set_mode_high_pin);
+    RUN_TEST(test_set_mode_overwrites);
+    RUN_TEST(test_set_mode_keeps_neighbors);
 }
