@@ -41,3 +41,23 @@ void gpio_set_cnf(gpio_pin_t pin, gpio_cnf_out_e cnf)
 {
     gpio_write_field(gpio_cr(pin), (pin.number % 8) * 4 + 2, 0x3U, cnf);
 }
+
+void gpio_write(gpio_pin_t pin, gpio_state_e state)
+{
+    if(state == GPIO_STATE_HIGH)
+    {
+        pin.port->BSRR = (1U << pin.number);            /* set bit: high */
+    }else
+    {
+        pin.port->BSRR = (1U << (pin.number + 16));     /* reset bit: low */
+    }
+}
+
+void gpio_init(const gpio_config_t *config)
+{
+    gpio_clock_enable(config->pin.port);
+
+    gpio_write(config->pin, config->init_state);    /* before the pin is an output */
+    gpio_set_cnf(config->pin, config->cnf);
+    gpio_set_mode(config->pin, config->mode);       /* last: now the pin is ready */
+}

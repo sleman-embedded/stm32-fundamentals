@@ -50,3 +50,26 @@ void gpio_set_af(gpio_pin_t pin, gpio_af_e af)
     // AFR[0]: pins 0..7, AFR[1]: pins 8..15, 4 bits per pin
     gpio_write_field(&pin.port->AFR[pin.number / 8], (pin.number % 8) * 4, 0xFU, af);
 }
+
+void gpio_write(gpio_pin_t pin, gpio_state_e state)
+{
+    if(state == GPIO_STATE_HIGH)
+    {
+        pin.port->BSRR = (1U << pin.number);            // set bit: high
+    }else
+    {
+        pin.port->BSRR = (1U << (pin.number + 16));     // reset bit: low
+    }
+}
+
+void gpio_init(const gpio_config_t *config)
+{
+    gpio_clock_enable(config->pin.port);
+
+    gpio_write(config->pin, config->init_state);    // before the pin is an output
+    gpio_set_otype(config->pin, config->otype);
+    gpio_set_speed(config->pin, config->speed);
+    gpio_set_pull(config->pin, config->pull);
+    gpio_set_af(config->pin, config->af);
+    gpio_set_mode(config->pin, config->mode);       // last: now the pin is ready
+}

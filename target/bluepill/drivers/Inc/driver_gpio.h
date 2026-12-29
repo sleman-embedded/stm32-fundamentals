@@ -63,6 +63,7 @@ typedef struct
     gpio_pin_t      pin;
     gpio_mode_e     mode;
     gpio_cnf_out_e  cnf;
+    gpio_state_e    init_state;     /* output level from the first moment */
 } gpio_config_t;
 
 /** @brief Turn on the clock of a port. */
@@ -76,5 +77,11 @@ void gpio_set_mode(gpio_pin_t pin, gpio_mode_e mode);
 
 /** @brief Change the output type of a pin: push-pull, open-drain or AF (CNF field of CRL/CRH). */
 void gpio_set_cnf(gpio_pin_t pin, gpio_cnf_out_e cnf);
+
+/** @brief Drive the pin high or low (BSRR, atomic). */
+void gpio_write(gpio_pin_t pin, gpio_state_e state);
+
+/** @brief Turn on the clock of the port and configure one pin. Mode is written last. */
+void gpio_init(const gpio_config_t *config);
 
 #endif

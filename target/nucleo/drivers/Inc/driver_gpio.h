@@ -102,6 +102,7 @@ typedef struct
     gpio_speed_e    speed;
     gpio_pull_e     pull;
     gpio_af_e       af;
+    gpio_state_e    init_state;     // output level from the first moment
 } gpio_config_t;
 
 /** @brief Turn on the clock of a port. */
@@ -124,5 +125,11 @@ void gpio_set_pull(gpio_pin_t pin, gpio_pull_e pull);
 
 /** @brief Change the alternate function of a pin (AFRL, AFRH). */
 void gpio_set_af(gpio_pin_t pin, gpio_af_e af);
+
+/** @brief Drive the pin high or low (BSRR, atomic). */
+void gpio_write(gpio_pin_t pin, gpio_state_e state);
+
+/** @brief Turn on the clock of the port and configure one pin. Mode is written last. */
+void gpio_init(const gpio_config_t *config);
 
 #endif
