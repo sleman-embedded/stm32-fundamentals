@@ -103,6 +103,44 @@ static void test_set_mode_keeps_neighbors(void)
     TEST_ASSERT_EQ(GPIOB_MODER_RESET | (0x1U << 10), GPIOB->MODER);
 }
 
+static void test_set_otype(void)
+{
+    setup_gpiob();
+
+    gpio_set_otype(pb13, GPIO_OTYPE_OD);
+
+    TEST_ASSERT_EQ(1U << 13, GPIOB->OTYPER);
+}
+
+static void test_set_speed(void)
+{
+    setup_gpiob();
+
+    gpio_set_speed(pb13, GPIO_SPEED_FAST);
+
+    TEST_ASSERT_EQ(GPIO_SPEED_FAST, field2(GPIOB->OSPEEDR, 13));
+}
+
+static void test_set_pull(void)
+{
+    setup_gpiob();
+
+    gpio_set_pull(pb13, GPIO_PULL_DOWN);
+
+    TEST_ASSERT_EQ(GPIO_PULL_DOWN, field2(GPIOB->PUPDR, 13));
+}
+
+static void test_set_af(void)
+{
+    setup_gpiob();
+
+    gpio_set_af(pb5, GPIO_AF5);
+    gpio_set_af(pb13, GPIO_AF7);
+
+    TEST_ASSERT_EQ((uint32_t)GPIO_AF5 << 20, GPIOB->AFR[0]);    // pin 5: bits 20 to 23
+    TEST_ASSERT_EQ((uint32_t)GPIO_AF7 << 20, GPIOB->AFR[1]);    // pin 13: the same bits, AFR[1]
+}
+
 void test_gpio_suite(void)
 {
     RUN_TEST(test_clock_enable_gpiob);
@@ -113,4 +151,8 @@ void test_gpio_suite(void)
     RUN_TEST(test_set_mode_high_pin);
     RUN_TEST(test_set_mode_overwrites);
     RUN_TEST(test_set_mode_keeps_neighbors);
+    RUN_TEST(test_set_otype);
+    RUN_TEST(test_set_speed);
+    RUN_TEST(test_set_pull);
+    RUN_TEST(test_set_af);
 }

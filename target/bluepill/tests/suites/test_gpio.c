@@ -26,6 +26,12 @@ static uint32_t field_mode(uint32_t reg, uint32_t n)
     return (reg >> ((n % 8) * 4)) & 0x3U;
 }
 
+/* the CNF field of a pin: the high 2 bits of its 4 */
+static uint32_t field_cnf(uint32_t reg, uint32_t n)
+{
+    return (reg >> ((n % 8) * 4 + 2)) & 0x3U;
+}
+
 static void test_clock_enable_gpiob(void)
 {
     setup();
@@ -103,6 +109,28 @@ static void test_set_mode_keeps_neighbors(void)
     TEST_ASSERT_EQ(GPIO_CR_RESET | (0x2U << 20), GPIOB->CRL);
 }
 
+static void test_set_cnf(void)
+{
+    setup_gpiob();
+
+    gpio_set_cnf(pb5, GPIO_CNF_OUT_AF_PP);
+    gpio_set_cnf(pb13, GPIO_CNF_OUT_AF_OD);
+
+    TEST_ASSERT_EQ(GPIO_CNF_OUT_AF_PP, field_cnf(GPIOB->CRL, 5));       /* pin 5: CRL */
+    TEST_ASSERT_EQ(GPIO_CNF_OUT_AF_OD, field_cnf(GPIOB->CRH, 13));      /* pin 13: the same bits, CRH */
+}
+
+/* MODE and CNF share the register: one must not change the other */
+static void test_set_cnf_keeps_mode(void)
+{
+    setup_gpiob();
+    gpio_set_mode(pb5, GPIO_MODE_OUTPUT_2MHZ);
+
+    gpio_set_cnf(pb5, GPIO_CNF_OUT_PP);
+
+    TEST_ASSERT_EQ(0x44244444U, GPIOB->CRL);    /* pin 5: CNF = 00, MODE = 10 */
+}
+
 void test_gpio_suite(void)
 {
     RUN_TEST(test_clock_enable_gpiob);
@@ -113,4 +141,6 @@ void test_gpio_suite(void)
     RUN_TEST(test_set_mode_high_pin);
     RUN_TEST(test_set_mode_overwrites);
     RUN_TEST(test_set_mode_keeps_neighbors);
+    RUN_TEST(test_set_cnf);
+    RUN_TEST(test_set_cnf_keeps_mode);
 }

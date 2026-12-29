@@ -74,4 +74,7 @@ void gpio_clock_disable(GPIO_TypeDef *port);
 /** @brief Change the mode of a pin (MODE field of CRL/CRH). */
 void gpio_set_mode(gpio_pin_t pin, gpio_mode_e mode);
 
+/** @brief Change the output type of a pin: push-pull, open-drain or AF (CNF field of CRL/CRH). */
+void gpio_set_cnf(gpio_pin_t pin, gpio_cnf_out_e cnf);
+
 #endif

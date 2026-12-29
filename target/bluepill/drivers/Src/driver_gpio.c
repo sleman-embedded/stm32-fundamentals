@@ -18,12 +18,26 @@ void gpio_clock_disable(GPIO_TypeDef *port)
     RCC->APB2ENR &= ~gpio_clock_bit(port);
 }
 
+/* private: write one field of a register, the other bits stay */
+static void gpio_write_field(volatile uint32_t *reg, uint32_t pos, uint32_t mask, uint32_t value)
+{
+    *reg &= ~(mask << pos);     /* clear the field */
+    *reg |= (value << pos);     /* set the new value */
+}
+
+/* private: the register of a pin. CRL: pins 0..7, CRH: pins 8..15 */
+static volatile uint32_t *gpio_cr(gpio_pin_t pin)
+{
+    return (pin.number < 8) ? &pin.port->CRL : &pin.port->CRH;
+}
+
+/* 4 bits per pin: MODE is the low 2, CNF the high 2 */
 void gpio_set_mode(gpio_pin_t pin, gpio_mode_e mode)
 {
-    /* pins 0 to 7 in CRL, 8 to 15 in CRH: MODE is the low 2 bits of the 4 */
-    volatile uint32_t *cr = (pin.number < 8) ? &pin.port->CRL : &pin.port->CRH;
-    uint32_t shift = (pin.number % 8) * 4;
+    gpio_write_field(gpio_cr(pin), (pin.number % 8) * 4, 0x3U, mode);
+}
 
-    *cr &= ~(0x3U << shift);
-    *cr |= ((uint32_t)mode << shift);
+void gpio_set_cnf(gpio_pin_t pin, gpio_cnf_out_e cnf)
+{
+    gpio_write_field(gpio_cr(pin), (pin.number % 8) * 4 + 2, 0x3U, cnf);
 }
