@@ -113,4 +113,16 @@ void gpio_clock_disable(GPIO_TypeDef *port);
 /** @brief Change the mode of a pin (MODER). */
 void gpio_set_mode(gpio_pin_t pin, gpio_mode_e mode);
 
+/** @brief Change the output type of a pin (OTYPER). */
+void gpio_set_otype(gpio_pin_t pin, gpio_otype_e otype);
+
+/** @brief Change the output speed of a pin (OSPEEDR). */
+void gpio_set_speed(gpio_pin_t pin, gpio_speed_e speed);
+
+/** @brief Change the pull resistor of a pin (PUPDR). */
+void gpio_set_pull(gpio_pin_t pin, gpio_pull_e pull);
+
+/** @brief Change the alternate function of a pin (AFRL, AFRH). */
+void gpio_set_af(gpio_pin_t pin, gpio_af_e af);
+
 #endif
