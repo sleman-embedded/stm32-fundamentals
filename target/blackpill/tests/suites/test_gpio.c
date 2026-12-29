@@ -141,6 +141,42 @@ static void test_set_af(void)
     TEST_ASSERT_EQ((uint32_t)GPIO_AF7 << 20, GPIOB->AFR[1]);    // pin 13: the same bits, AFR[1]
 }
 
+static void test_init_writes_all_fields(void)
+{
+    setup_gpiob();
+    const gpio_config_t config = {.pin = pb13, .mode = GPIO_MODE_ALTFN, .otype = GPIO_OTYPE_OD,
+                                  .speed = GPIO_SPEED_FAST, .pull = GPIO_PULL_UP, .af = GPIO_AF7};
+
+    gpio_init(&config);
+
+    TEST_ASSERT_EQ(GPIO_MODE_ALTFN, field2(GPIOB->MODER, 13));
+    TEST_ASSERT_EQ(1U << 13, GPIOB->OTYPER);
+    TEST_ASSERT_EQ(GPIO_SPEED_FAST, field2(GPIOB->OSPEEDR, 13));
+    TEST_ASSERT_EQ(GPIO_PULL_UP, field2(GPIOB->PUPDR, 13));
+    TEST_ASSERT_EQ((uint32_t)GPIO_AF7 << 20, GPIOB->AFR[1]);
+}
+
+static void test_init_enables_clock(void)
+{
+    setup();                                        // all clocks off
+    const gpio_config_t config = {.pin = pb5, .mode = GPIO_MODE_OUTPUT};
+
+    gpio_init(&config);
+
+    TEST_ASSERT_EQ(RCC_AHB1ENR_GPIOBEN, RCC->AHB1ENR);
+}
+
+static void test_init_state_high(void)
+{
+    setup_gpiob();
+    const gpio_config_t config = {.pin = pb5, .mode = GPIO_MODE_OUTPUT,
+                                  .init_state = GPIO_STATE_HIGH};
+
+    gpio_init(&config);
+
+    TEST_ASSERT_EQ(1U << 5, GPIOB->ODR);
+}
+
 void test_gpio_suite(void)
 {
     RUN_TEST(test_clock_enable_gpiob);
@@ -155,4 +191,7 @@ void test_gpio_suite(void)
     RUN_TEST(test_set_speed);
     RUN_TEST(test_set_pull);
     RUN_TEST(test_set_af);
+    RUN_TEST(test_init_writes_all_fields);
+    RUN_TEST(test_init_enables_clock);
+    RUN_TEST(test_init_state_high);
 }
