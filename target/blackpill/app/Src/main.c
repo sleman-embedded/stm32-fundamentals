@@ -15,7 +15,8 @@ enum
 };
 
 static const gpio_config_t pins[] = {
-    [PIN_LED]       = {.pin = {GPIOC, GPIO_PIN_13}, .mode = GPIO_MODE_OUTPUT},
+    [PIN_LED]       = {.pin = {GPIOC, GPIO_PIN_13}, .mode = GPIO_MODE_OUTPUT,
+                       .init_state = GPIO_STATE_HIGH},
     [PIN_KEY]       = {.pin = {GPIOA, GPIO_PIN_0},  .mode = GPIO_MODE_INPUT, .pull = GPIO_PULL_UP},
     [PIN_UART_TX]   = {.pin = {GPIOA, GPIO_PIN_9},  .mode = GPIO_MODE_ALTFN, .af = GPIO_AF7},
 };

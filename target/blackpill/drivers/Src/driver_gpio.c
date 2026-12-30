@@ -103,3 +103,21 @@ gpio_state_e gpio_read(gpio_pin_t pin)
     }
     return GPIO_STATE_LOW;
 }
+
+void gpio_deinit(gpio_pin_t pin)
+{
+    gpio_set_mode(pin, GPIO_MODE_INPUT);            // first: the pin stops driving
+    gpio_set_otype(pin, GPIO_OTYPE_PP);
+    gpio_set_speed(pin, GPIO_SPEED_LOW);
+    gpio_set_pull(pin, GPIO_PULL_NONE);
+    gpio_set_af(pin, GPIO_AF0);
+    gpio_write(pin, GPIO_STATE_LOW);
+}
+
+void gpio_init_table(const gpio_config_t *table, uint32_t count)
+{
+    for(uint32_t i = 0; i < count; i++)
+    {
+        gpio_init(&table[i]);
+    }
+}

@@ -237,6 +237,51 @@ static void test_open_drain(void)
     TEST_ASSERT_EQ(GPIO_STATE_LOW, level(pb5));
 }
 
+static void test_deinit(void)
+{
+    setup_gpiob();
+    const gpio_config_t config = {.pin = pb13, .mode = GPIO_MODE_OUTPUT, .otype = GPIO_OTYPE_OD,
+                                  .speed = GPIO_SPEED_FAST, .af = GPIO_AF7,
+                                  .init_state = GPIO_STATE_HIGH};
+    gpio_init(&config);
+
+    gpio_deinit(pb13);
+
+    TEST_ASSERT_EQ(GPIOB_MODER_RESET, GPIOB->MODER);
+    TEST_ASSERT_EQ(0, GPIOB->OTYPER);
+    TEST_ASSERT_EQ(0, field2(GPIOB->OSPEEDR, 13));
+    TEST_ASSERT_EQ(0, GPIOB->AFR[1]);
+    TEST_ASSERT_EQ(0, GPIOB->ODR);
+}
+
+static void test_deinit_keeps_the_port(void)
+{
+    setup_gpiob();
+    gpio_set_mode(pb5, GPIO_MODE_OUTPUT);
+    gpio_set_mode(pb13, GPIO_MODE_OUTPUT);
+
+    gpio_deinit(pb13);
+
+    TEST_ASSERT_EQ(RCC_AHB1ENR_GPIOBEN, RCC->AHB1ENR);          // clock still on
+    TEST_ASSERT_EQ(GPIO_MODE_OUTPUT, field2(GPIOB->MODER, 5));  // PB5 still an output
+}
+
+static void test_init_table(void)
+{
+    setup_gpiob();
+    static const gpio_config_t table[] = {
+        {.pin = {GPIOB, GPIO_PIN_5},  .mode = GPIO_MODE_OUTPUT},
+        {.pin = {GPIOB, GPIO_PIN_13}, .mode = GPIO_MODE_OUTPUT},
+        {.pin = {GPIOB, GPIO_PIN_14}, .mode = GPIO_MODE_OUTPUT},
+    };
+
+    gpio_init_table(table, 2);                  // only two of the three
+
+    TEST_ASSERT_EQ(GPIO_MODE_OUTPUT, field2(GPIOB->MODER, 5));
+    TEST_ASSERT_EQ(GPIO_MODE_OUTPUT, field2(GPIOB->MODER, 13));
+    TEST_ASSERT_EQ(GPIO_MODE_INPUT, field2(GPIOB->MODER, 14));
+}
+
 void test_gpio_suite(void)
 {
     RUN_TEST(test_clock_enable_gpiob);
@@ -258,4 +303,7 @@ void test_gpio_suite(void)
     RUN_TEST(test_toggle);
     RUN_TEST(test_read_pulls);
     RUN_TEST(test_open_drain);
+    RUN_TEST(test_deinit);
+    RUN_TEST(test_deinit_keeps_the_port);
+    RUN_TEST(test_init_table);
 }
