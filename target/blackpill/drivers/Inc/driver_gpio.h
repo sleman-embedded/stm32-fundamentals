@@ -132,4 +132,16 @@ void gpio_write(gpio_pin_t pin, gpio_state_e state);
 /** @brief Turn on the clock of the port and configure one pin. Mode is written last. */
 void gpio_init(const gpio_config_t *config);
 
+/** @brief Drive the pin high. */
+void gpio_set(gpio_pin_t pin);
+
+/** @brief Drive the pin low. */
+void gpio_clear(gpio_pin_t pin);
+
+/** @brief Invert the output of the pin. */
+void gpio_toggle(gpio_pin_t pin);
+
+/** @brief Read the level on the pin (IDR). */
+gpio_state_e gpio_read(gpio_pin_t pin);
+
 #endif
