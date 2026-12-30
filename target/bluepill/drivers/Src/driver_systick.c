@@ -13,6 +13,12 @@ void systick_init(uint32_t core_clock_hz)
                   | SysTick_CTRL_ENABLE_Msk;        /* start */
 }
 
+void systick_deinit(void)
+{
+    SysTick->CTRL = 0;      /* no interrupt, no counting */
+    SysTick->VAL = 0;
+}
+
 uint32_t systick_get_ms(void)
 {
     return ticks_ms;

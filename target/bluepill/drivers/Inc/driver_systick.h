@@ -15,6 +15,9 @@ typedef struct
 /** @brief Start the SysTick with one interrupt per ms. core_clock_hz: 8000000 (HSI). */
 void systick_init(uint32_t core_clock_hz);
 
+/** @brief Stop the SysTick and its interrupt. */
+void systick_deinit(void);
+
 /** @brief Milliseconds since systick_init. */
 uint32_t systick_get_ms(void);
 
