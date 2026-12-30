@@ -177,6 +177,66 @@ static void test_init_state_high(void)
     TEST_ASSERT_EQ(1U << 5, GPIOB->ODR);
 }
 
+// what is the level on the pin? A pull resistor needs a moment
+static gpio_state_e level(gpio_pin_t pin)
+{
+    for(volatile uint32_t i = 0; i < 100; i++)
+    {
+    }
+    return gpio_read(pin);
+}
+
+static void test_set_and_clear(void)
+{
+    setup_gpiob();
+    gpio_set_mode(pb5, GPIO_MODE_OUTPUT);
+
+    gpio_set(pb5);
+    TEST_ASSERT_EQ(GPIO_STATE_HIGH, level(pb5));
+
+    gpio_clear(pb5);
+    TEST_ASSERT_EQ(GPIO_STATE_LOW, level(pb5));
+}
+
+static void test_toggle(void)
+{
+    setup_gpiob();
+    gpio_set_mode(pb5, GPIO_MODE_OUTPUT);
+
+    gpio_toggle(pb5);
+    TEST_ASSERT_EQ(GPIO_STATE_HIGH, level(pb5));
+
+    gpio_toggle(pb5);
+    TEST_ASSERT_EQ(GPIO_STATE_LOW, level(pb5));
+}
+
+static void test_read_pulls(void)
+{
+    setup_gpiob();                              // PB5 is an input
+
+    gpio_set_pull(pb5, GPIO_PULL_UP);
+    TEST_ASSERT_EQ(GPIO_STATE_HIGH, level(pb5));
+
+    gpio_set_pull(pb5, GPIO_PULL_DOWN);
+    TEST_ASSERT_EQ(GPIO_STATE_LOW, level(pb5));
+}
+
+static void test_open_drain(void)
+{
+    setup_gpiob();
+    gpio_set_otype(pb5, GPIO_OTYPE_OD);
+    gpio_set_mode(pb5, GPIO_MODE_OUTPUT);
+
+    gpio_set(pb5);                              // high: the pin lets go
+    gpio_set_pull(pb5, GPIO_PULL_DOWN);
+    TEST_ASSERT_EQ(GPIO_STATE_LOW, level(pb5));
+    gpio_set_pull(pb5, GPIO_PULL_UP);
+    TEST_ASSERT_EQ(GPIO_STATE_HIGH, level(pb5));
+
+    gpio_clear(pb5);                            // low: the pin drives
+    TEST_ASSERT_EQ(GPIO_STATE_LOW, level(pb5));
+}
+
 void test_gpio_suite(void)
 {
     RUN_TEST(test_clock_enable_gpiob);
@@ -194,4 +254,8 @@ void test_gpio_suite(void)
     RUN_TEST(test_init_writes_all_fields);
     RUN_TEST(test_init_enables_clock);
     RUN_TEST(test_init_state_high);
+    RUN_TEST(test_set_and_clear);
+    RUN_TEST(test_toggle);
+    RUN_TEST(test_read_pulls);
+    RUN_TEST(test_open_drain);
 }

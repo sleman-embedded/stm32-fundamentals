@@ -61,3 +61,33 @@ void gpio_init(const gpio_config_t *config)
     gpio_set_cnf(config->pin, config->cnf);
     gpio_set_mode(config->pin, config->mode);       /* last: now the pin is ready */
 }
+
+void gpio_set(gpio_pin_t pin)
+{
+    gpio_write(pin, GPIO_STATE_HIGH);
+}
+
+void gpio_clear(gpio_pin_t pin)
+{
+    gpio_write(pin, GPIO_STATE_LOW);
+}
+
+void gpio_toggle(gpio_pin_t pin)
+{
+    if(pin.port->ODR & (1U << pin.number))              /* high now? */
+    {
+        gpio_clear(pin);
+    }else
+    {
+        gpio_set(pin);
+    }
+}
+
+gpio_state_e gpio_read(gpio_pin_t pin)
+{
+    if(pin.port->IDR & (1U << pin.number))
+    {
+        return GPIO_STATE_HIGH;
+    }
+    return GPIO_STATE_LOW;
+}

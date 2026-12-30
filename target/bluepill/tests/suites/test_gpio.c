@@ -163,6 +163,55 @@ static void test_init_state_high(void)
     TEST_ASSERT_EQ(1U << 5, GPIOB->ODR);
 }
 
+/* what is the level on the pin? It needs a moment */
+static gpio_state_e level(gpio_pin_t pin)
+{
+    for(volatile uint32_t i = 0; i < 100; i++)
+    {
+    }
+    return gpio_read(pin);
+}
+
+static void test_set_and_clear(void)
+{
+    setup_gpiob();
+    gpio_set_cnf(pb5, GPIO_CNF_OUT_PP);
+    gpio_set_mode(pb5, GPIO_MODE_OUTPUT_2MHZ);
+
+    gpio_set(pb5);
+    TEST_ASSERT_EQ(GPIO_STATE_HIGH, level(pb5));
+
+    gpio_clear(pb5);
+    TEST_ASSERT_EQ(GPIO_STATE_LOW, level(pb5));
+}
+
+static void test_toggle(void)
+{
+    setup_gpiob();
+    gpio_set_cnf(pb5, GPIO_CNF_OUT_PP);
+    gpio_set_mode(pb5, GPIO_MODE_OUTPUT_2MHZ);
+
+    gpio_toggle(pb5);
+    TEST_ASSERT_EQ(GPIO_STATE_HIGH, level(pb5));
+
+    gpio_toggle(pb5);
+    TEST_ASSERT_EQ(GPIO_STATE_LOW, level(pb5));
+}
+
+/* gpio_read must read the pin (IDR), not what we asked for (ODR).
+   On the F103 the pulls use ODR too, so they can't tell the two apart. An analog pin can:
+   its digital input is off and IDR always reads 0 (RM0008 9.1, analog configuration) */
+static void test_read_is_not_odr(void)
+{
+    setup_gpiob();                              /* PB5 is an input */
+    gpio_set_cnf(pb5, GPIO_CNF_OUT_PP);         /* 00: in input mode, analog */
+
+    gpio_set(pb5);
+
+    TEST_ASSERT_EQ(1U << 5, GPIOB->ODR);
+    TEST_ASSERT_EQ(GPIO_STATE_LOW, level(pb5));
+}
+
 void test_gpio_suite(void)
 {
     RUN_TEST(test_clock_enable_gpiob);
@@ -178,4 +227,7 @@ void test_gpio_suite(void)
     RUN_TEST(test_init_writes_all_fields);
     RUN_TEST(test_init_enables_clock);
     RUN_TEST(test_init_state_high);
+    RUN_TEST(test_set_and_clear);
+    RUN_TEST(test_toggle);
+    RUN_TEST(test_read_is_not_odr);
 }
