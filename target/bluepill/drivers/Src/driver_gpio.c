@@ -91,3 +91,18 @@ gpio_state_e gpio_read(gpio_pin_t pin)
     }
     return GPIO_STATE_LOW;
 }
+
+void gpio_deinit(gpio_pin_t pin)
+{
+    gpio_set_mode(pin, GPIO_MODE_INPUT);            /* first: the pin stops driving */
+    gpio_set_cnf(pin, GPIO_CNF_OUT_OD);             /* 01: in input mode, floating (reset value) */
+    gpio_write(pin, GPIO_STATE_LOW);
+}
+
+void gpio_init_table(const gpio_config_t *table, uint32_t count)
+{
+    for(uint32_t i = 0; i < count; i++)
+    {
+        gpio_init(&table[i]);
+    }
+}

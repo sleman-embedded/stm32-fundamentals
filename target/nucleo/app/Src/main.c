@@ -16,7 +16,8 @@ enum
 
 // fields left out are zero: push-pull, low speed, no pull, AF0
 static const gpio_config_t pins[] = {
-    [PIN_LED]     = {.pin = {GPIOA, GPIO_PIN_5},  .mode = GPIO_MODE_OUTPUT},
+    [PIN_LED]     = {.pin = {GPIOA, GPIO_PIN_5},  .mode = GPIO_MODE_OUTPUT,
+                     .init_state = GPIO_STATE_LOW},      // low: LED off
     [PIN_KEY]     = {.pin = {GPIOC, GPIO_PIN_13}, .mode = GPIO_MODE_INPUT},
     [PIN_UART_TX] = {.pin = {GPIOA, GPIO_PIN_9},  .mode = GPIO_MODE_ALTFN, .af = GPIO_AF7},
 };

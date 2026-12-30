@@ -212,6 +212,47 @@ static void test_read_is_not_odr(void)
     TEST_ASSERT_EQ(GPIO_STATE_LOW, level(pb5));
 }
 
+static void test_deinit(void)
+{
+    setup_gpiob();
+    const gpio_config_t config = {.pin = pb13, .mode = GPIO_MODE_OUTPUT_2MHZ, .cnf = GPIO_CNF_OUT_AF_PP,
+                                  .init_state = GPIO_STATE_HIGH};
+    gpio_init(&config);
+
+    gpio_deinit(pb13);
+
+    TEST_ASSERT_EQ(GPIO_CR_RESET, GPIOB->CRH);
+    TEST_ASSERT_EQ(0, GPIOB->ODR);
+}
+
+static void test_deinit_keeps_the_port(void)
+{
+    setup_gpiob();
+    gpio_set_mode(pb5, GPIO_MODE_OUTPUT_2MHZ);
+    gpio_set_mode(pb13, GPIO_MODE_OUTPUT_2MHZ);
+
+    gpio_deinit(pb13);
+
+    TEST_ASSERT_EQ(RCC_APB2ENR_IOPBEN, RCC->APB2ENR);                   /* clock still on */
+    TEST_ASSERT_EQ(GPIO_MODE_OUTPUT_2MHZ, field_mode(GPIOB->CRL, 5));   /* PB5 still an output */
+}
+
+static void test_init_table(void)
+{
+    setup_gpiob();
+    static const gpio_config_t table[] = {
+        {.pin = {GPIOB, GPIO_PIN_5},  .mode = GPIO_MODE_OUTPUT_2MHZ},
+        {.pin = {GPIOB, GPIO_PIN_13}, .mode = GPIO_MODE_OUTPUT_2MHZ},
+        {.pin = {GPIOB, GPIO_PIN_14}, .mode = GPIO_MODE_OUTPUT_2MHZ},
+    };
+
+    gpio_init_table(table, 2);                  /* only two of the three */
+
+    TEST_ASSERT_EQ(GPIO_MODE_OUTPUT_2MHZ, field_mode(GPIOB->CRL, 5));
+    TEST_ASSERT_EQ(GPIO_MODE_OUTPUT_2MHZ, field_mode(GPIOB->CRH, 13));
+    TEST_ASSERT_EQ(GPIO_MODE_INPUT, field_mode(GPIOB->CRH, 14));
+}
+
 void test_gpio_suite(void)
 {
     RUN_TEST(test_clock_enable_gpiob);
@@ -230,4 +271,7 @@ void test_gpio_suite(void)
     RUN_TEST(test_set_and_clear);
     RUN_TEST(test_toggle);
     RUN_TEST(test_read_is_not_odr);
+    RUN_TEST(test_deinit);
+    RUN_TEST(test_deinit_keeps_the_port);
+    RUN_TEST(test_init_table);
 }

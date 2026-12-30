@@ -15,7 +15,8 @@ enum
 
 /* cnf left out is zero: push-pull output */
 static const gpio_config_t pins[] = {
-    [PIN_LED]     = {.pin = {GPIOC, GPIO_PIN_13}, .mode = GPIO_MODE_OUTPUT_2MHZ},
+    [PIN_LED]     = {.pin = {GPIOC, GPIO_PIN_13}, .mode = GPIO_MODE_OUTPUT_2MHZ,
+                     .init_state = GPIO_STATE_HIGH},     /* high: LED off */
     [PIN_UART_TX] = {.pin = {GPIOA, GPIO_PIN_9},  .mode = GPIO_MODE_OUTPUT_2MHZ, .cnf = GPIO_CNF_OUT_AF_PP},
 };
 

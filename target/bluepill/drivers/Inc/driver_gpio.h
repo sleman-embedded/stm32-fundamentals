@@ -96,4 +96,10 @@ void gpio_toggle(gpio_pin_t pin);
 /** @brief Read the level on the pin (IDR). */
 gpio_state_e gpio_read(gpio_pin_t pin);
 
+/** @brief Put a pin back to a plain input. The clock of the port stays on. */
+void gpio_deinit(gpio_pin_t pin);
+
+/** @brief Call gpio_init for each entry of a table of configs. */
+void gpio_init_table(const gpio_config_t *table, uint32_t count);
+
 #endif
