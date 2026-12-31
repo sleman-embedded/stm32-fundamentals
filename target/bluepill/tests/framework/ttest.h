@@ -39,4 +39,11 @@ bool ttest_check(uint32_t expected, uint32_t actual, const char *file, uint32_t 
 #define TEST_ASSERT_EQ(expected, actual) \
     do { if(!ttest_check((expected), (actual), __FILE__, __LINE__)) { return; } } while(0)
 
+/* for measured values: on failure, "expected" is the limit */
+#define TEST_ASSERT_AT_LEAST(min, actual) \
+    do { if((actual) < (min)) { TEST_ASSERT_EQ((min), (actual)); } } while(0)
+
+#define TEST_ASSERT_AT_MOST(max, actual) \
+    do { if((actual) > (max)) { TEST_ASSERT_EQ((max), (actual)); } } while(0)
+
 #endif

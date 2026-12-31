@@ -2,6 +2,23 @@
 #include "driver_systick.h"
 
 #define CORE_CLOCK_HZ   8000000U            /* HSI */
+#define CYCLES_PER_MS   8000U               /* 8 MHz */
+
+/* count CPU cycles from now, in DWT->CYCCNT (ARMv7-M manual C1.8) */
+static void cycles_start(void)
+{
+    DCB->DEMCR |= DCB_DEMCR_TRCENA_Msk;         /* turn on the DWT */
+    DWT->CYCCNT = 0;
+    DWT->CTRL |= DWT_CTRL_CYCCNTENA_Msk;        /* count */
+}
+
+/* wait until the next tick is close: less than 10 % of the ms left */
+static void wait_late_in_tick(void)
+{
+    while(SysTick->VAL > CYCLES_PER_MS / 10)    /* VAL counts down */
+    {
+    }
+}
 
 /* every test starts with the SysTick stopped */
 static void setup(void)
@@ -72,6 +89,31 @@ static void test_deinit_stops(void)
     TEST_ASSERT_EQ(0, SysTick->CTRL & 0x7U);
 }
 
+static void test_delay_at_least_1ms(void)
+{
+    setup();
+    systick_init(CORE_CLOCK_HZ);
+    wait_late_in_tick();                        /* the worst case */
+
+    cycles_start();
+    systick_delay_ms(1);
+    uint32_t cycles = DWT->CYCCNT;
+
+    TEST_ASSERT_AT_LEAST(CYCLES_PER_MS, cycles);
+}
+
+static void test_delay_at_most_2ms(void)
+{
+    setup();
+    systick_init(CORE_CLOCK_HZ);                /* a new tick starts here: the longest wait */
+
+    cycles_start();
+    systick_delay_ms(1);
+    uint32_t cycles = DWT->CYCCNT;
+
+    TEST_ASSERT_AT_MOST(2 * CYCLES_PER_MS + 500, cycles);   /* 500: the code around it */
+}
+
 void test_systick_suite(void)
 {
     RUN_TEST(test_init_load_1ms);
@@ -80,4 +122,6 @@ void test_systick_suite(void)
     RUN_TEST(test_init_ctrl);
     RUN_TEST(test_init_restarts_from_zero);
     RUN_TEST(test_deinit_stops);
+    RUN_TEST(test_delay_at_least_1ms);
+    RUN_TEST(test_delay_at_most_2ms);
 }
