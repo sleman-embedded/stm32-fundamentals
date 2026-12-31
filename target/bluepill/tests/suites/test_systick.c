@@ -131,6 +131,19 @@ static void test_timeout_not_early(void)
     TEST_ASSERT_AT_LEAST(CYCLES_PER_MS, cycles);
 }
 
+static void test_timeout_over_the_wrap(void)
+{
+    setup();
+    systick_init(CORE_CLOCK_HZ);                /* now: 0 ms, just after the wrap */
+
+    /* both started 5 ms before the wrap */
+    systick_timeout_t short_one = {.start_ms = 0U - 5U, .duration_ms = 3};
+    systick_timeout_t long_one = {.start_ms = 0U - 5U, .duration_ms = 100};
+
+    TEST_ASSERT_EQ(true, systick_timeout_expired(&short_one));
+    TEST_ASSERT_EQ(false, systick_timeout_expired(&long_one));
+}
+
 void test_systick_suite(void)
 {
     RUN_TEST(test_init_load_1ms);
@@ -142,4 +155,5 @@ void test_systick_suite(void)
     RUN_TEST(test_delay_at_least_1ms);
     RUN_TEST(test_delay_at_most_2ms);
     RUN_TEST(test_timeout_not_early);
+    RUN_TEST(test_timeout_over_the_wrap);
 }
