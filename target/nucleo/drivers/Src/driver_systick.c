@@ -41,7 +41,8 @@ void systick_timeout_start(systick_timeout_t *timeout, uint32_t duration_ms)
 
 bool systick_timeout_expired(const systick_timeout_t *timeout)
 {
-    return (systick_get_ms() - timeout->start_ms) >= timeout->duration_ms;
+    // >, not >=: the first ms can be short, so wait one tick more
+    return (systick_get_ms() - timeout->start_ms) > timeout->duration_ms;
 }
 
 // the CPU jumps here on every SysTick interrupt (vector table, 0x3C)

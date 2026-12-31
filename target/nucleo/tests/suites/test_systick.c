@@ -114,6 +114,23 @@ static void test_delay_at_most_2ms(void)
     TEST_ASSERT_AT_MOST(2 * CYCLES_PER_MS + 500, cycles);   // 500: the code around it
 }
 
+static void test_timeout_not_early(void)
+{
+    setup();
+    systick_init(CORE_CLOCK_HZ);
+    systick_timeout_t timeout;
+    wait_late_in_tick();                        // the worst case
+
+    cycles_start();
+    systick_timeout_start(&timeout, 1);
+    while(!systick_timeout_expired(&timeout))
+    {
+    }
+    uint32_t cycles = DWT->CYCCNT;
+
+    TEST_ASSERT_AT_LEAST(CYCLES_PER_MS, cycles);
+}
+
 void test_systick_suite(void)
 {
     RUN_TEST(test_init_load_1ms);
@@ -124,4 +141,5 @@ void test_systick_suite(void)
     RUN_TEST(test_deinit_stops);
     RUN_TEST(test_delay_at_least_1ms);
     RUN_TEST(test_delay_at_most_2ms);
+    RUN_TEST(test_timeout_not_early);
 }
